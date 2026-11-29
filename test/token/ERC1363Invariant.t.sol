@@ -49,5 +49,6 @@ contract ERC1363InvariantTest is Test {
     function invariant_balancesMatchTransferHistory() public view {
         assertEq(token.balanceOf(receivers[0]), handler.expected(0));
         assertEq(token.balanceOf(receivers[1]), handler.expected(1));
+        assertEq(token.totalSupply(), handler.expected(0) + handler.expected(1));
     }
 }

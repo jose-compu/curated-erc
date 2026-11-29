@@ -120,6 +120,8 @@ contract ERC1363Test is Test {
         assertEq(token.balanceOf(alice), 1);
         assertEq(token.balanceOf(address(receiver)), INITIAL_SUPPLY - 1);
 
+        vm.expectEmit(true, true, true, true, address(receiver));
+        emit ValidReceiver.Received(alice, alice, 1, hex"01");
         assertTrue(token.transferAndCall(address(receiver), 1, hex"01"));
         vm.stopPrank();
         assertEq(token.balanceOf(alice), 0);
