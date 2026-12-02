@@ -114,6 +114,20 @@ contract ERC1363Test is Test {
         assertEq(token.balanceOf(address(receiver)), 50e18);
     }
 
+    function test_transferAndCall_spendRemainingBalanceOnSecondCall() public {
+        vm.startPrank(alice);
+        assertTrue(token.transferAndCall(address(receiver), INITIAL_SUPPLY - 1));
+        assertEq(token.balanceOf(alice), 1);
+        assertEq(token.balanceOf(address(receiver)), INITIAL_SUPPLY - 1);
+
+        vm.expectEmit(true, true, true, true, address(receiver));
+        emit ValidReceiver.Received(alice, alice, 1, hex"01");
+        assertTrue(token.transferAndCall(address(receiver), 1, hex"01"));
+        vm.stopPrank();
+        assertEq(token.balanceOf(alice), 0);
+        assertEq(token.balanceOf(address(receiver)), INITIAL_SUPPLY);
+    }
+
     function test_transferAndCall_revert_toEOA() public {
         vm.prank(alice);
         vm.expectRevert(abi.encodeWithSelector(ERC1363.ERC1363InvalidReceiver.selector, bob));
