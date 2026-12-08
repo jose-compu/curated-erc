@@ -197,6 +197,19 @@ export const CATALOG = [
     palette: ["#f5ebe0", "#c9a27a", "#7a4f2e", "#2a1810"],
   },
   {
+    id: "erc3668",
+    number: 3668,
+    name: "CCIP Read",
+    category: "Infrastructure hall",
+    wing: "infra",
+    tagline: "Offchain lookup",
+    description:
+      "Reverts with OffchainLookup so a client can query a gateway and call ccipReadCallback. The callback checks an ECDSA attestation bound to this contract, chain id, extraData, and expiry. Nested calls revert unless sender is the callee.",
+    path: "utils/ERC3668/ERC3668",
+    eip: "https://eips.ethereum.org/EIPS/eip-3668",
+    palette: ["#e7eef2", "#7f9eae", "#3d5c6e", "#142028"],
+  },
+  {
     id: "erc2771",
     number: 2771,
     name: "Meta Transactions",
