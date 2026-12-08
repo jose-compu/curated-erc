@@ -49,6 +49,10 @@ contract ERC3668UpgradeableHarness is ERC3668Upgradeable {
     function exposeOffchainLookup(string[] memory urls, bytes calldata callData, bytes memory extraData) external view {
         _offchainLookup(urls, callData, extraData);
     }
+
+    function exposeCallInner(bytes calldata response, bytes calldata extraData) external view returns (bytes memory) {
+        return _callInnerCallback(response, extraData);
+    }
 }
 
 contract ERC3668InnerMock {
@@ -60,6 +64,42 @@ contract ERC3668InnerMock {
 
     function innerReverts(bytes calldata, bytes calldata) external pure {
         revert InnerCustom();
+    }
+}
+
+interface IERC3668Probe {
+    function exposeOffchainLookup(string[] memory urls, bytes calldata callData, bytes memory extraData) external view;
+
+    function exposeCallInner(bytes calldata response, bytes calldata extraData) external view returns (bytes memory);
+}
+
+/// @dev Non-CCIP callee that propagates a nested `OffchainLookup` unchanged (EIP-3668 relay attack).
+contract ERC3668BubblingRelay {
+    function forward(bytes calldata, bytes calldata extraData) external view {
+        (address target, bytes memory callData) = abi.decode(extraData, (address, bytes));
+        (bool ok, bytes memory returndata) = target.staticcall(callData);
+        if (!ok) {
+            assembly {
+                revert(add(returndata, 0x20), mload(returndata))
+            }
+        }
+    }
+}
+
+contract ERC3668DirectLookup {
+    function lookup(bytes calldata, bytes calldata) external view {
+        string[] memory urls = new string[](1);
+        urls[0] = "https://inner.example/{sender}";
+        revert IERC3668.OffchainLookup(address(this), urls, hex"aa", bytes4(0x11111111), hex"bb");
+    }
+}
+
+contract ERC3668TruncatedLookup {
+    function truncated(bytes calldata, bytes calldata) external pure {
+        bytes memory data = abi.encodePacked(IERC3668.OffchainLookup.selector, uint256(1));
+        assembly {
+            revert(add(data, 0x20), mload(data))
+        }
     }
 }
 
@@ -303,6 +343,62 @@ contract ERC3668Test is Test {
         bytes memory extraData = abi.encode(address(inner), ERC3668InnerMock.innerReverts.selector, hex"");
         vm.expectRevert(ERC3668InnerMock.InnerCustom.selector);
         harness.exposeCallInner(hex"", extraData);
+    }
+
+    function test_callInnerCallback_revert_relayedOffchainLookup() public {
+        _assertRelayedOffchainLookupRejected(address(harness));
+        _assertRelayedOffchainLookupRejected(address(new ERC3668UpgradeableHarness()));
+    }
+
+    function test_callInnerCallback_rewritesCompliantInnerOffchainLookup() public {
+        _assertCompliantInnerOffchainLookupRewritten(address(harness));
+        _assertCompliantInnerOffchainLookupRewritten(address(new ERC3668UpgradeableHarness()));
+    }
+
+    function test_callInnerCallback_doesNotBubbleTruncatedOffchainLookup() public {
+        _assertTruncatedOffchainLookupNotBubbled(address(harness));
+        _assertTruncatedOffchainLookupNotBubbled(address(new ERC3668UpgradeableHarness()));
+    }
+
+    function _assertRelayedOffchainLookupRejected(address caller) internal {
+        ERC3668BubblingRelay relay = new ERC3668BubblingRelay();
+        string[] memory urls = new string[](1);
+        urls[0] = "https://example.com/{sender}/{data}.json";
+        bytes memory innerCall =
+            abi.encodeWithSelector(IERC3668Probe.exposeOffchainLookup.selector, urls, hex"01", hex"02");
+        bytes memory extraData =
+            abi.encode(address(relay), ERC3668BubblingRelay.forward.selector, abi.encode(caller, innerCall));
+
+        vm.expectRevert(abi.encodeWithSelector(IERC3668.ERC3668InvalidSender.selector, caller, address(relay)));
+        IERC3668Probe(caller).exposeCallInner(hex"", extraData);
+    }
+
+    function _assertCompliantInnerOffchainLookupRewritten(address caller) internal {
+        ERC3668DirectLookup lookup = new ERC3668DirectLookup();
+        string[] memory urls = new string[](1);
+        urls[0] = "https://inner.example/{sender}";
+        bytes memory extraData = abi.encode(address(lookup), ERC3668DirectLookup.lookup.selector, hex"");
+
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                IERC3668.OffchainLookup.selector,
+                caller,
+                urls,
+                hex"aa",
+                IERC3668Probe.exposeCallInner.selector,
+                abi.encode(address(lookup), bytes4(0x11111111), hex"bb")
+            )
+        );
+        IERC3668Probe(caller).exposeCallInner(hex"", extraData);
+    }
+
+    function _assertTruncatedOffchainLookupNotBubbled(address caller) internal {
+        ERC3668TruncatedLookup lookup = new ERC3668TruncatedLookup();
+        bytes memory extraData = abi.encode(address(lookup), ERC3668TruncatedLookup.truncated.selector, hex"");
+        (bool ok, bytes memory ret) =
+            caller.staticcall(abi.encodeWithSelector(IERC3668Probe.exposeCallInner.selector, bytes(""), extraData));
+        assertFalse(ok);
+        assertTrue(ret.length < 4 || bytes4(ret) != IERC3668.OffchainLookup.selector);
     }
 
     function test_upgradeable_proxy_signerAndCallback() public {

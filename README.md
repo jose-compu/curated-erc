@@ -364,7 +364,7 @@ Hardhat will compile the contracts in `node_modules/curated-erc` when resolving 
 ```bash
 forge install
 forge build    # via-ir enabled for stack-heavy registry contracts
-forge test -vv # 526 tests (unit + fuzz)
+forge test -vv # 529 tests (unit + fuzz)
 ```
 
 ## npm publishing

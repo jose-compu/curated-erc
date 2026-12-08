@@ -82,17 +82,41 @@ abstract contract ERC3668Upgradeable is Initializable, IERC3668 {
         );
     }
 
+    /// @dev Staticcall the inner callback encoded in `extraData`.
+    ///      `extraData` is not authenticated here; verify it before treating the result as attested.
+    ///      A nested `OffchainLookup` is re-emitted for this contract only when its `sender` equals `target`.
     function _callInnerCallback(bytes memory response, bytes memory extraData) internal view returns (bytes memory) {
         (address target, bytes4 innerCallback, bytes memory innerExtraData) =
             abi.decode(extraData, (address, bytes4, bytes));
         (bool ok, bytes memory returndata) =
             target.staticcall(abi.encodeWithSelector(innerCallback, response, innerExtraData));
-        if (!ok) {
-            assembly {
-                revert(add(returndata, 0x20), mload(returndata))
-            }
-        }
+        if (!ok) _propagateInnerRevert(target, returndata);
         return abi.decode(returndata, (bytes));
+    }
+
+    /// @dev EIP-3668: do not bubble an `OffchainLookup` whose sender is not the callee.
+    function _propagateInnerRevert(address target, bytes memory returndata) private view {
+        if (returndata.length >= 4 && bytes4(returndata) == OffchainLookup.selector) {
+            (
+                address sender,
+                string[] memory urls,
+                bytes memory callData,
+                bytes4 innerCallback,
+                bytes memory innerExtraData
+            ) = abi.decode(_dropSelector(returndata), (address, string[], bytes, bytes4, bytes));
+            _bubbleOffchainLookup(target, sender, urls, callData, innerCallback, innerExtraData, msg.sig);
+        }
+        assembly {
+            revert(add(returndata, 0x20), mload(returndata))
+        }
+    }
+
+    function _dropSelector(bytes memory data) private pure returns (bytes memory args) {
+        uint256 len = data.length - 4;
+        args = new bytes(len);
+        assembly ("memory-safe") {
+            mcopy(add(args, 0x20), add(data, 0x24), len)
+        }
     }
 
     function _verifyCcipResponse(bytes calldata response, bytes calldata extraData)
