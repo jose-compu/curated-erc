@@ -4,17 +4,17 @@
 
 # Curated ERC
 
-> v0.12.0
+> v0.13.0
 
 Canonical implementations of ERCs with real on-chain traction. Foundry-native, Solidity-tested.
 
-Release banner (v0.12.0): [`img/linkedin-release-banner.jpg`](img/linkedin-release-banner.jpg). Regenerate with:
+Release banner (v0.13.0): [`img/linkedin-release-banner.jpg`](img/linkedin-release-banner.jpg). Regenerate with:
 
 ```bash
-python3 scripts/render-linkedin-banner.py --version 0.12.0 \
-  --subtitle "ERC-5006 rental NFT" \
-  --detail "createUserRecord escrows the amount in the contract, and frozenBalanceOf keeps that amount after expiry until deleteUserRecord." \
-  --erc-image website/img/ercs/erc5006.jpg
+python3 scripts/render-linkedin-banner.py --version 0.13.0 \
+  --subtitle "ERC-3668 CCIP Read" \
+  --detail "ccipReadCallback returns the gateway result only after an ECDSA check bound to this contract, the chain id, extraData, and expiry." \
+  --erc-image website/img/ercs/erc3668.jpg
 ```
 
 Optional `--detail` adds a short improvement line under the subtitle (up to 3 lines; full text required). For releases that add a **new ERC**, pass `--erc-image website/img/ercs/<id>.jpg` so the left panel shows that ERC’s surrealist painting in a thin frame instead of the large logo, with a small Curated ERC mark in the top-right. Without `--erc-image`, the banner stays unchanged (large logo on the left). Lining figures via `+lnum` when libraqm is available, else `GFSDidot-Regular.ttf` for lines with digits.
@@ -50,6 +50,7 @@ Curated ERC Contracts fills that gap.
 | 5267 | EIP-712 Domain Retrieval | Cryptography |
 | 6492 | Predeploy Signature Validation | Cryptography |
 | 7751 | Wrapping of Bubbled Reverts | Utils / Error handling |
+| 3668 | CCIP Read (Offchain Lookup) | Utils |
 | 2771 | Meta Transactions | Context / Gasless UX |
 | 3156 | Flash Loans | DeFi / Finance |
 | 4626 | Tokenized Vaults | DeFi / Finance |
@@ -60,7 +61,7 @@ Curated ERC Contracts fills that gap.
 | 7818 | Expirable ERC-20 | Token (ERC-20 extension) |
 | 8004 | Trustless Agents | AI Agents (identity, reputation, validation) |
 
-23 standards implemented (non-upgradeable + upgradeable where applicable). Full plan across 40+ ERCs in [ROADMAP.md](./ROADMAP.md). Release history in [CHANGELOG.md](./CHANGELOG.md).
+24 standards implemented (non-upgradeable + upgradeable where applicable). Full plan across 40+ ERCs in [ROADMAP.md](./ROADMAP.md). Release history in [CHANGELOG.md](./CHANGELOG.md).
 
 ## Structure
 
@@ -93,6 +94,7 @@ src/
 │   └── ERC8004ValidationRegistry(.sol|Upgradeable.sol)
 └── utils/
     ├── cryptography/     # ERC-1271, ERC-5267, ERC-6492 Signature validation
+    ├── ERC3668/          # CCIP Read (OffchainLookup and signed callback)
     ├── ERC7751.sol       # ERC-7751 bubbled revert wrapping
     ├── ERC8042.sol       # ERC-8042 diamond storage slots
     └── StorageSlot7201.sol
@@ -280,6 +282,22 @@ contract MyRental is ERC5006 {
 }
 ```
 
+**ERC-3668 (CCIP Read)** — revert with `OffchainLookup` so a client can query a gateway and call `ccipReadCallback`; the callback verifies an ECDSA attestation bound to this contract, chain id, `extraData`, and expiry.
+
+```solidity
+import {ERC3668} from "curated-erc/utils/ERC3668/ERC3668.sol";
+
+contract MyResolver is ERC3668 {
+    constructor(address signer) ERC3668(signer) {}
+
+    function query(bytes calldata callData) external view returns (bytes memory) {
+        string[] memory urls = new string[](1);
+        urls[0] = "https://example.com/gateway/{sender}/{data}.json";
+        _offchainLookup(urls, callData, abi.encode(callData));
+    }
+}
+```
+
 ### Hardhat
 
 The recommended path is the [`@nomicfoundation/hardhat-foundry`](https://hardhat.org/hardhat-runner/plugins/nomicfoundation-hardhat-foundry) plugin, which lets Hardhat read `remappings.txt` and resolve imports from the `lib/` folder directly — no duplicate OpenZeppelin installs.
@@ -346,7 +364,7 @@ Hardhat will compile the contracts in `node_modules/curated-erc` when resolving 
 ```bash
 forge install
 forge build    # via-ir enabled for stack-heavy registry contracts
-forge test -vv # 501 tests (unit + fuzz)
+forge test -vv # 529 tests (unit + fuzz)
 ```
 
 ## npm publishing

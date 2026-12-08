@@ -6,6 +6,16 @@
 
 - **npm** — Trusted Publishing via `.github/workflows/publish.yml`: tag push `v*.*.*`; `workflow_dispatch` with `tag` input; merge-to-`main` trigger when [`.github/npm-publish-tag`](.github/npm-publish-tag) changes (legacy tags: checkout tag + overlay tooling from `main`).
 
+## [0.13.0] — 2026-12-09
+
+### Added
+
+- **ERC-3668** — CCIP Read: `IERC3668` `OffchainLookup`, `ERC3668` and `ERC3668Upgradeable` with a signed `ccipReadCallback` and nested sender checks (closes [#26](https://github.com/jose-compu/curated-erc/issues/26))
+
+### Security
+
+- **ERC-3668** — nested `_callInnerCallback` rejects an inner `OffchainLookup` whose `sender` is not the staticcall target, and re-emits a compliant lookup for this contract ([#audit](docs/audits/2026-12-09-erc3668.md))
+
 ## [0.12.0] — 2026-11-25
 
 ### Added
