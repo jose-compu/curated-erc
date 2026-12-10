@@ -7,6 +7,7 @@ import {IERC165} from "@openzeppelin/contracts/utils/introspection/IERC165.sol";
 import {Initializable} from "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol";
 import {IERC7575Share, IERC7575Issued} from "./IERC7575.sol";
 
+/// @dev Upgradeable {ERC7575Share}. `decimals` stays 18; scale amounts from the asset.
 contract ERC7575ShareUpgradeable is Initializable, ERC20Upgradeable, ERC165Upgradeable, IERC7575Share {
     error ERC7575InvalidAdmin(address admin);
     error ERC7575NotAdmin(address caller);

@@ -232,6 +232,8 @@ contract MyVault is ERC4626 {
 
 ```solidity
 import {ERC7540} from "curated-erc/finance/ERC7540/ERC7540.sol";
+import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
+import {ERC20} from "@openzeppelin/contracts/token/ERC20/ERC20.sol";
 
 contract MyAsyncVault is ERC7540 {
     constructor(IERC20 asset_, address manager_)
@@ -395,7 +397,7 @@ Hardhat will compile the contracts in `node_modules/curated-erc` when resolving 
 ```bash
 forge install
 forge build    # via-ir enabled for stack-heavy registry contracts
-forge test -vv # 597 tests (unit + fuzz)
+forge test -vv # 600 tests (unit + fuzz)
 ```
 
 ## npm publishing

@@ -112,12 +112,20 @@ contract ERC7575VaultUpgradeable is Initializable, ERC165Upgradeable, IERC7575Va
         return _convertToAssets(shares, Math.Rounding.Floor);
     }
 
-    function maxDeposit(address) public pure returns (uint256) {
+    /// @dev Uncapped. Returns `type(uint256).max` without converting so a non-zero
+    /// {_decimalsOffset} cannot make this view revert.
+    function maxDeposit(address) public view virtual returns (uint256) {
         return type(uint256).max;
     }
 
-    function maxMint(address receiver) public view returns (uint256) {
-        return convertToShares(maxDeposit(receiver));
+    /// @dev Matches {maxDeposit}. An uncapped deposit stays `type(uint256).max` instead of
+    /// converting that value into shares.
+    function maxMint(address receiver) public view virtual returns (uint256) {
+        uint256 maxAssets = maxDeposit(receiver);
+        if (maxAssets == type(uint256).max) {
+            return type(uint256).max;
+        }
+        return previewDeposit(maxAssets);
     }
 
     function maxRedeem(address owner) public view virtual returns (uint256) {

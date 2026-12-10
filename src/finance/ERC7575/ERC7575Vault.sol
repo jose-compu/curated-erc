@@ -16,6 +16,8 @@ import {ERC7575Share} from "./ERC7575Share.sol";
  * @title ERC7575Vault
  * @dev Single-asset ERC-7575 vault entry point (not an ERC-20). Mints and burns on a separate
  * {ERC7575Share}. Call {ERC7575Share.setVault} after deployment before accepting deposits.
+ * {maxMint} returns `type(uint256).max` when {maxDeposit} is uncapped, so a non-zero
+ * {_decimalsOffset} cannot overflow the conversion and revert the view.
  */
 contract ERC7575Vault is ReentrancyGuard, ERC165, IERC7575Vault {
     using Math for uint256;
@@ -83,13 +85,17 @@ contract ERC7575Vault is ReentrancyGuard, ERC165, IERC7575Vault {
     }
 
     /// @inheritdoc IERC7575Vault
-    function maxDeposit(address) public pure returns (uint256) {
+    function maxDeposit(address) public view virtual returns (uint256) {
         return type(uint256).max;
     }
 
     /// @inheritdoc IERC7575Vault
-    function maxMint(address receiver) public view returns (uint256) {
-        return convertToShares(maxDeposit(receiver));
+    function maxMint(address receiver) public view virtual returns (uint256) {
+        uint256 maxAssets = maxDeposit(receiver);
+        if (maxAssets == type(uint256).max) {
+            return type(uint256).max;
+        }
+        return previewDeposit(maxAssets);
     }
 
     /// @inheritdoc IERC7575Vault

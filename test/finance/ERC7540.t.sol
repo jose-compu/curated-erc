@@ -28,6 +28,11 @@ contract AsyncVault is ERC7540 {
     constructor(IERC20 asset_, address manager_) ERC20("Async", "aV") ERC7540(asset_, manager_) {}
 }
 
+/// @dev README usage sample. Keeping it here makes a missing import fail the build.
+contract MyAsyncVault is ERC7540 {
+    constructor(IERC20 asset_, address manager_) ERC20("Async Vault", "avMY") ERC7540(asset_, manager_) {}
+}
+
 contract AsyncVaultUpgradeable is ERC7540Upgradeable {
     function initialize(IERC20 asset_, string memory name_, string memory symbol_, address manager_)
         external
@@ -87,6 +92,20 @@ contract FeeOnTransfer7540 is ERC20 {
         _transfer(from, to, amount - fee);
         return true;
     }
+}
+
+interface IAsyncClaim {
+    function requestDeposit(uint256 assets, address controller, address owner) external returns (uint256);
+    function fulfillDeposit(address controller, uint256 assets) external;
+    function deposit(uint256 assets, address receiver, address controller) external returns (uint256 shares);
+    function mint(uint256 shares, address receiver, address controller) external returns (uint256 assets);
+    function maxDeposit(address controller) external view returns (uint256);
+    function balanceOf(address account) external view returns (uint256);
+    function requestRedeem(uint256 shares, address controller, address owner) external returns (uint256);
+    function fulfillRedeem(address controller, uint256 shares) external;
+    function withdraw(uint256 assets, address receiver, address controller) external returns (uint256 shares);
+    function maxWithdraw(address controller) external view returns (uint256);
+    function maxRedeem(address controller) external view returns (uint256);
 }
 
 contract ERC7540Test is Test {
@@ -599,6 +618,62 @@ contract ERC7540Test is Test {
         vm.prank(alice);
         vault.deposit(assets, alice, alice);
         assertEq(vault.balanceOf(alice), claimableShares);
+    }
+
+    function test_readmeSample_constructs() public {
+        MyAsyncVault sample = new MyAsyncVault(asset, manager);
+        assertEq(sample.share(), address(sample));
+        assertEq(sample.manager(), manager);
+    }
+
+    /// @dev Partial claim products above 2^256 must not revert. The last slice still sweeps.
+    function test_claimSlice_largePositionDoesNotOverflow() public {
+        uint256 amount = 1 << 200;
+        _claimLarge(address(vault), amount);
+        AsyncVaultUpgradeable impl = new AsyncVaultUpgradeable();
+        ERC1967Proxy proxy = new ERC1967Proxy(
+            address(impl), abi.encodeCall(AsyncVaultUpgradeable.initialize, (asset, "Async", "aV", manager))
+        );
+        _claimLarge(address(proxy), amount);
+    }
+
+    function _claimLarge(address v, uint256 amount) internal {
+        IAsyncClaim vault_ = IAsyncClaim(v);
+        asset.mint(alice, amount);
+        vm.startPrank(alice);
+        asset.approve(v, amount);
+        vault_.requestDeposit(amount, alice, alice);
+        vm.stopPrank();
+        vm.prank(manager);
+        vault_.fulfillDeposit(alice, amount);
+
+        uint256 half = amount / 2;
+        vm.prank(alice);
+        uint256 minted = vault_.deposit(half, alice, alice);
+        assertEq(minted, half);
+        vm.prank(alice);
+        uint256 taken = vault_.mint(half / 2, alice, alice);
+        assertEq(taken, half / 2);
+        uint256 rest = vault_.maxDeposit(alice);
+        vm.prank(alice);
+        vault_.deposit(rest, alice, alice);
+        assertEq(vault_.maxDeposit(alice), 0);
+        assertEq(vault_.balanceOf(alice), amount);
+
+        vm.prank(alice);
+        vault_.requestRedeem(half, alice, alice);
+        vm.prank(manager);
+        vault_.fulfillRedeem(alice, half);
+        uint256 claimableAssets = vault_.maxWithdraw(alice);
+        uint256 slice = claimableAssets / 2;
+        vm.prank(alice);
+        uint256 paidShares = vault_.withdraw(slice, alice, alice);
+        assertGt(paidShares, 0);
+        uint256 tail = vault_.maxWithdraw(alice);
+        vm.prank(alice);
+        vault_.withdraw(tail, alice, alice);
+        assertEq(vault_.maxWithdraw(alice), 0);
+        assertEq(vault_.maxRedeem(alice), 0);
     }
 
     function testFuzz_redeemAssetsRoundDown(uint96 shares) public {

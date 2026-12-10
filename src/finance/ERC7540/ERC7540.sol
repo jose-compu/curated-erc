@@ -20,6 +20,16 @@ import {IERC7575Share} from "../ERC7575/IERC7575.sol";
  * @dev Abstract ERC-7540 asynchronous vault with self-share ERC-7575 `share()` and `vault(asset)`.
  * Synchronous ERC-4626 `deposit`/`mint` and all `preview*` paths revert. Claims use
  * controller-scoped operators and manager fulfillment.
+ *
+ * Fulfillment that would mint zero shares or reserve zero assets reverts. There is no cancel,
+ * so a request whose quote rounds to zero stays pending until the rate can price it. Prefer
+ * {_decimalsOffset} of at least 3 and a non-trivial seed deposit before user requests. A direct
+ * donation increases {totalAssets}, as in {ERC4626}. Pending deposit assets and reserved redeem
+ * assets are excluded from {totalAssets}; the view returns 0 when the balance is below that sum.
+ *
+ * {setManager} is immediate, rejects the zero address, and emits no event. Pending requests stay
+ * locked if the new manager cannot fulfill them. An operator of the owner may name any controller,
+ * including itself; a share allowance on {requestRedeem} may do the same. That is the trust model.
  */
 abstract contract ERC7540 is ERC4626, ERC165, IERC7540Deposit, IERC7540Redeem, IERC7540Operator, IERC7575Share {
     using Math for uint256;
@@ -64,6 +74,7 @@ abstract contract ERC7540 is ERC4626, ERC165, IERC7540Deposit, IERC7540Redeem, I
         return _manager;
     }
 
+    /// @dev Immediate rotation. Rejects `address(0)` and emits no event.
     function setManager(address next) external {
         if (msg.sender != _manager) {
             revert ERC7540NotManager(msg.sender);
@@ -265,7 +276,7 @@ abstract contract ERC7540 is ERC4626, ERC165, IERC7540Deposit, IERC7540Redeem, I
         if (assets == claimableAssets) {
             shares = claimableShares;
         } else {
-            shares = claimableShares * assets / claimableAssets;
+            shares = claimableShares.mulDiv(assets, claimableAssets, Math.Rounding.Floor);
         }
         if (shares == 0) {
             revert ERC4626ZeroShares();
@@ -299,7 +310,7 @@ abstract contract ERC7540 is ERC4626, ERC165, IERC7540Deposit, IERC7540Redeem, I
         if (shares == claimableShares) {
             assets = claimableAssets;
         } else {
-            assets = Math.ceilDiv(claimableAssets * shares, claimableShares);
+            assets = claimableAssets.mulDiv(shares, claimableShares, Math.Rounding.Ceil);
         }
         _claimableDepositShares[controller] = claimableShares - shares;
         _claimableDeposit[controller] = claimableAssets - assets;
@@ -380,7 +391,7 @@ abstract contract ERC7540 is ERC4626, ERC165, IERC7540Deposit, IERC7540Redeem, I
         if (assets == claimableAssets) {
             shares = claimableShares;
         } else {
-            shares = claimableShares * assets / claimableAssets;
+            shares = claimableShares.mulDiv(assets, claimableAssets, Math.Rounding.Floor);
         }
         if (shares == 0) {
             revert ERC4626ZeroShares();

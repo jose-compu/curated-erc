@@ -15,8 +15,8 @@
 
 ### Security
 
-- **ERC-7540** — pending deposit assets are excluded from `totalAssets`; claim shares are locked at fulfill time and tracked in `unclaimedShares` until mint; redeem fulfillment burns escrowed shares and reserves assets together so a queued deposit cannot fund a redeem
-- **ERC-7575** — one asset per share token; conversion uses that vault's `issuedShares` and asset balance ([#audit](docs/audits/2026-12-10-erc7540.md))
+- **ERC-7540** — pending deposit assets are excluded from `totalAssets`; claim shares are locked at fulfill time and tracked in `unclaimedShares` until mint; redeem fulfillment burns escrowed shares and reserves assets together so a queued deposit cannot fund a redeem. Partial claims use full-precision multiplication so a large claimable position can be split
+- **ERC-7575** — one asset per share token; conversion uses that vault's `issuedShares` and asset balance. `maxMint` stays uncapped when `maxDeposit` is uncapped, including when `_decimalsOffset` is raised ([#audit](docs/audits/2026-12-10-erc7540.md))
 
 ## [0.13.0] — 2026-12-09
 

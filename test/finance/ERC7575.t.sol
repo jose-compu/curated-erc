@@ -45,6 +45,32 @@ contract RedeemCapped7575Vault is ERC7575Vault {
     }
 }
 
+contract Offset7575Vault is ERC7575Vault {
+    constructor(IERC20 asset_, ERC7575Share share_) ERC7575Vault(asset_, share_) {}
+
+    function _decimalsOffset() internal pure override returns (uint8) {
+        return 3;
+    }
+}
+
+contract Offset7575VaultUpgradeable is ERC7575VaultUpgradeable {
+    function initialize(IERC20 asset_, ERC7575ShareUpgradeable share_) external initializer {
+        __ERC7575Vault_init(asset_, share_);
+    }
+
+    function _decimalsOffset() internal pure override returns (uint8) {
+        return 3;
+    }
+}
+
+contract DepositCapped7575Vault is ERC7575Vault {
+    constructor(IERC20 asset_, ERC7575Share share_) ERC7575Vault(asset_, share_) {}
+
+    function maxDeposit(address) public pure override returns (uint256) {
+        return 50 ether;
+    }
+}
+
 contract ERC7575ShareHarness is ERC7575ShareUpgradeable {
     function initialize(string memory name_, string memory symbol_, address admin_) external initializer {
         __ERC7575Share_init(name_, symbol_, admin_);
@@ -304,5 +330,40 @@ contract ERC7575Test is Test {
     function test_maxWithdraw_followsMaxRedeem() public {
         RedeemCapped7575Vault capped = new RedeemCapped7575Vault(asset, share);
         assertEq(capped.maxWithdraw(alice), 0);
+    }
+
+    function test_maxMint_offsetDoesNotRevert() public {
+        ERC7575Share sh = new ERC7575Share("Offset", "OFF", admin);
+        Offset7575Vault v = new Offset7575Vault(asset, sh);
+        vm.prank(admin);
+        sh.setVault(address(asset), address(v));
+        assertEq(v.maxMint(alice), type(uint256).max);
+        vm.startPrank(alice);
+        asset.approve(address(v), type(uint256).max);
+        v.mint(1 ether, alice);
+        vm.stopPrank();
+        assertGt(sh.balanceOf(alice), 0);
+        assertEq(v.maxMint(alice), type(uint256).max);
+
+        ERC7575ShareHarness shImpl = new ERC7575ShareHarness();
+        ERC1967Proxy shProxy =
+            new ERC1967Proxy(address(shImpl), abi.encodeCall(ERC7575ShareHarness.initialize, ("Offset", "OFF", admin)));
+        ERC7575ShareUpgradeable shU = ERC7575ShareUpgradeable(address(shProxy));
+        Offset7575VaultUpgradeable vImpl = new Offset7575VaultUpgradeable();
+        ERC1967Proxy vProxy =
+            new ERC1967Proxy(address(vImpl), abi.encodeCall(Offset7575VaultUpgradeable.initialize, (asset, shU)));
+        Offset7575VaultUpgradeable vU = Offset7575VaultUpgradeable(address(vProxy));
+        vm.prank(admin);
+        shU.setVault(address(asset), address(vU));
+        assertEq(vU.maxMint(bob), type(uint256).max);
+        vm.startPrank(bob);
+        asset.approve(address(vU), type(uint256).max);
+        vU.mint(1 ether, bob);
+        vm.stopPrank();
+        assertGt(shU.balanceOf(bob), 0);
+        assertEq(vU.maxMint(bob), type(uint256).max);
+
+        DepositCapped7575Vault capped = new DepositCapped7575Vault(asset, sh);
+        assertEq(capped.maxMint(alice), capped.previewDeposit(50 ether));
     }
 }

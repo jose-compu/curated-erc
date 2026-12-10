@@ -10,6 +10,8 @@ import {IERC7575Share, IERC7575Issued} from "./IERC7575.sol";
  * @title ERC7575Share
  * @dev ERC-20 share token for a single-asset ERC-7575 vault. Register the vault via {setVault}
  * before users deposit; only registered vaults may mint, burn, or {spendAllowance}.
+ * `decimals` stays 18. {ERC7575Vault.decimals} follows the asset plus the vault offset.
+ * Scale amounts from the asset, not from this token's `decimals`.
  */
 contract ERC7575Share is ERC20, ERC165, IERC7575Share {
     error ERC7575InvalidAdmin(address admin);

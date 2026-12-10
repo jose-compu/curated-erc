@@ -14,6 +14,12 @@ import {IERC7540Redeem} from "./IERC7540.sol";
 import {IERC7540Operator} from "./IERC7540.sol";
 import {IERC7575Share} from "../ERC7575/IERC7575.sol";
 
+/**
+ * @dev Upgradeable {ERC7540}. Fulfillment that rounds to zero shares or assets reverts, and there
+ * is no cancel, so that request stays pending. Prefer {_decimalsOffset} of at least 3 and a seed
+ * deposit. {setManager} is immediate, rejects the zero address, and emits no event.
+ * An operator, or a {requestRedeem} allowance, may choose the controller.
+ */
 abstract contract ERC7540Upgradeable is
     Initializable,
     ERC4626Upgradeable,
@@ -91,6 +97,7 @@ abstract contract ERC7540Upgradeable is
         return $.manager;
     }
 
+    /// @dev Immediate rotation. Rejects `address(0)` and emits no event.
     function setManager(address next) external {
         ERC7540Storage storage $ = _erc7540Storage();
         if (msg.sender != $.manager) {
@@ -307,7 +314,7 @@ abstract contract ERC7540Upgradeable is
         if (assets == claimableAssets) {
             shares = claimableShares;
         } else {
-            shares = claimableShares * assets / claimableAssets;
+            shares = claimableShares.mulDiv(assets, claimableAssets, Math.Rounding.Floor);
         }
         if (shares == 0) {
             revert ERC4626ZeroShares();
@@ -342,7 +349,7 @@ abstract contract ERC7540Upgradeable is
         if (shares == claimableShares) {
             assets = claimableAssets;
         } else {
-            assets = Math.ceilDiv(claimableAssets * shares, claimableShares);
+            assets = claimableAssets.mulDiv(shares, claimableShares, Math.Rounding.Ceil);
         }
         $.claimableDepositShares[controller] = claimableShares - shares;
         $.claimableDeposit[controller] = claimableAssets - assets;
@@ -426,7 +433,7 @@ abstract contract ERC7540Upgradeable is
         if (assets == claimableAssets) {
             shares = claimableShares;
         } else {
-            shares = claimableShares * assets / claimableAssets;
+            shares = claimableShares.mulDiv(assets, claimableAssets, Math.Rounding.Floor);
         }
         if (shares == 0) {
             revert ERC4626ZeroShares();

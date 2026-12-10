@@ -2,7 +2,7 @@
 
 Foundry-native, Solidity-tested reference implementations of ERCs with strong community traction.
 
-Latest release: **[v0.14.0](https://github.com/jose-compu/curated-erc/releases/tag/v0.14.0)** (26 standards, 597 tests). The next tag is planned, not shipped.
+Latest release: **[v0.14.0](https://github.com/jose-compu/curated-erc/releases/tag/v0.14.0)** (26 standards, 600 tests). The next tag is planned, not shipped.
 
 Status is refreshed against **Final** ERCs with 2026 on-chain / protocol traction. Draft and Review standards stay on the watchlist until they finalize. Existing issues are the source of truth for scope.
 
