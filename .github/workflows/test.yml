@@ -7,7 +7,10 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  merge_group:
   workflow_dispatch:
+  schedule:
+    - cron: "17 3 * * *"
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
@@ -17,43 +20,194 @@ env:
   FOUNDRY_PROFILE: ci
 
 jobs:
+  changes:
+    name: Changes
+    runs-on: ubuntu-latest
+    outputs:
+      mode: ${{ steps.plan.outputs.mode }}
+      match_path: ${{ steps.plan.outputs.match_path }}
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          submodules: recursive
+
+      - name: Plan test scope
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          parse_selection() {
+            local out="$1"
+            case "$out" in
+              FULL)
+                echo "mode=FULL" >> "$GITHUB_OUTPUT"
+                ;;
+              NONE)
+                echo "mode=NONE" >> "$GITHUB_OUTPUT"
+                ;;
+              --match-path*)
+                echo "mode=MATCH" >> "$GITHUB_OUTPUT"
+                echo "match_path=${out#--match-path }" >> "$GITHUB_OUTPUT"
+                ;;
+              *)
+                echo "Unexpected affected-tests output: $out" >&2
+                exit 1
+                ;;
+            esac
+          }
+
+          case "${{ github.event_name }}" in
+            merge_group | workflow_dispatch)
+              echo "mode=FULL" >> "$GITHUB_OUTPUT"
+              ;;
+            schedule)
+              LAST_HEAD="$(gh run list --workflow test.yml --event schedule --status success --limit 1 --json headSha --jq '.[0].headSha' || true)"
+              CURRENT="$(git rev-parse HEAD)"
+              echo "Last successful scheduled head: ${LAST_HEAD:-<none>}"
+              echo "Current HEAD: $CURRENT"
+              if [ -z "$LAST_HEAD" ] || [ "$LAST_HEAD" = "null" ]; then
+                echo "mode=FULL" >> "$GITHUB_OUTPUT"
+              elif [ "$LAST_HEAD" = "$CURRENT" ]; then
+                echo "mode=NONE" >> "$GITHUB_OUTPUT"
+              else
+                echo "mode=FULL" >> "$GITHUB_OUTPUT"
+              fi
+              ;;
+            pull_request)
+              git fetch --no-tags --depth=1 origin "${{ github.event.pull_request.base.sha }}"
+              OUT="$(AFFECTED_LOCAL=0 bash scripts/affected-tests.sh "${{ github.event.pull_request.base.sha }}")"
+              echo "affected-tests: $OUT"
+              parse_selection "$OUT"
+              ;;
+            push)
+              BEFORE="${{ github.event.before }}"
+              if [[ "$BEFORE" =~ ^0+$ ]]; then
+                echo "mode=FULL" >> "$GITHUB_OUTPUT"
+              else
+                OUT="$(AFFECTED_LOCAL=0 bash scripts/affected-tests.sh "$BEFORE")"
+                echo "affected-tests: $OUT"
+                parse_selection "$OUT"
+              fi
+              ;;
+            *)
+              echo "mode=FULL" >> "$GITHUB_OUTPUT"
+              ;;
+          esac
+
+  fmt:
+    name: Format
+    needs: changes
+    if: needs.changes.outputs.mode != 'NONE'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+          submodules: recursive
+
+      - name: Install Foundry
+        uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1.9.2
+        with:
+          version: v1.10.1
+
+      - name: Check formatting
+        run: forge fmt --check
+
   test:
     name: Forge
+    needs: changes
+    if: needs.changes.outputs.mode != 'NONE'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
       contents: read
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           persist-credentials: false
           submodules: recursive
 
       - name: Install Foundry
-        uses: foundry-rs/foundry-toolchain@v1
+        uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1.9.2
         with:
-          version: stable
+          version: v1.10.1
 
       - name: Show Forge version
         run: forge --version
 
       - name: Cache Forge artifacts
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: |
             cache
             out
-          key: forge-${{ runner.os }}-${{ hashFiles('foundry.toml', 'foundry.lock', 'remappings.txt') }}-${{ hashFiles('src/**/*.sol', 'test/**/*.sol', 'lib/**/*.sol') }}
+          key: forge-${{ runner.os }}-${{ hashFiles('foundry.toml', 'foundry.lock', 'remappings.txt') }}-lib-${{ hashFiles('lib/**') }}-src-${{ hashFiles('src/**/*.sol', 'test/**/*.sol', 'script/**/*.sol') }}
           restore-keys: |
+            forge-${{ runner.os }}-${{ hashFiles('foundry.toml', 'foundry.lock', 'remappings.txt') }}-lib-${{ hashFiles('lib/**') }}-
             forge-${{ runner.os }}-${{ hashFiles('foundry.toml', 'foundry.lock', 'remappings.txt') }}-
             forge-${{ runner.os }}-
-
-      - name: Check formatting
-        run: forge fmt --check
 
       - name: Build
         run: forge build --sizes
 
       - name: Test
-        run: forge test -vvv
+        env:
+          MODE: ${{ needs.changes.outputs.mode }}
+          MATCH_PATH: ${{ needs.changes.outputs.match_path }}
+        run: |
+          set -euo pipefail
+          if [ "$MODE" = "FULL" ]; then
+            echo "Running full test suite"
+            forge test -vvv
+          elif [ "$MODE" = "MATCH" ]; then
+            echo "Running affected tests: --match-path $MATCH_PATH"
+            forge test -vvv --match-path "$MATCH_PATH"
+          else
+            echo "Unexpected mode: $MODE" >&2
+            exit 1
+          fi
+
+  ci-ok:
+    name: CI OK
+    if: always()
+    needs: [changes, fmt, test]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require passing jobs
+        run: |
+          fail=0
+          results=(
+            "changes:${{ needs.changes.result }}"
+            "fmt:${{ needs.fmt.result }}"
+            "test:${{ needs.test.result }}"
+          )
+          for entry in "${results[@]}"; do
+            name="${entry%%:*}"
+            result="${entry#*:}"
+            case "$result" in
+              failure|cancelled)
+                echo "$name: $result" >&2
+                fail=1
+                ;;
+              success|skipped)
+                echo "$name: $result"
+                ;;
+              *)
+                echo "$name: unexpected result $result" >&2
+                fail=1
+                ;;
+            esac
+          done
+          exit "$fail"

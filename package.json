@@ -1,6 +1,6 @@
 {
   "name": "curated-erc",
-  "version": "0.14.0",
+  "version": "0.14.1",
   "description": "Reference implementations of ERCs with real on-chain traction. Foundry-native, Solidity-tested.",
   "license": "MIT",
   "repository": {
@@ -44,7 +44,8 @@
     "CHANGELOG.md"
   ],
   "scripts": {
-    "prepublishOnly": "node scripts/copy-src-to-root.js"
+    "prepublishOnly": "node scripts/copy-src-to-root.js",
+    "hooks:install": "git config core.hooksPath .githooks"
   },
   "peerDependencies": {
     "@openzeppelin/contracts": "^5.0.0",
