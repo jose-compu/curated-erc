@@ -9,7 +9,6 @@ import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol
 import {Math} from "@openzeppelin/contracts/utils/math/Math.sol";
 import {IERC4626} from "./IERC4626.sol";
 
-// CI proof: single-file change selects ERC4626 + ERC7540 tests via import graph.
 /**
  * @title ERC4626
  * @dev Abstract ERC-20 share token implementing the ERC-4626 tokenized vault.
