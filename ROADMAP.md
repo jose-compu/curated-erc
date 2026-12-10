@@ -2,7 +2,7 @@
 
 Foundry-native, Solidity-tested reference implementations of ERCs with strong community traction.
 
-Latest release: **[v0.13.0](https://github.com/jose-compu/curated-erc/releases/tag/v0.13.0)** (24 standards, 529 tests). The next tag is planned, not shipped.
+Latest release: **[v0.14.0](https://github.com/jose-compu/curated-erc/releases/tag/v0.14.0)** (26 standards, 597 tests). The next tag is planned, not shipped.
 
 Status is refreshed against **Final** ERCs with 2026 on-chain / protocol traction. Draft and Review standards stay on the watchlist until they finalize. Existing issues are the source of truth for scope.
 
@@ -45,8 +45,8 @@ Status is refreshed against **Final** ERCs with 2026 on-chain / protocol tractio
 | 4626 | Tokenized Vaults | ✅ Done (v0.6.0) |
 | 2981 | NFT Royalty Standard | 🔲 [#80](https://github.com/jose-compu/curated-erc/issues/80) |
 | 5007 | Time NFT (ERC-721 Time Extension) | 🔲 [#82](https://github.com/jose-compu/curated-erc/issues/82) |
-| 7540 | Async ERC-4626 Vaults | 🔲 [#25](https://github.com/jose-compu/curated-erc/issues/25) |
-| 7575 | Multi-Asset ERC-4626 Vaults | 🔲 [#25](https://github.com/jose-compu/curated-erc/issues/25) |
+| 7540 | Async ERC-4626 Vaults | ✅ Done (v0.14.0) |
+| 7575 | Multi-Asset ERC-4626 Vaults | ✅ Done (v0.14.0, single entry point) |
 | 7535 | Native Asset ERC-4626 Vaults | 🔲 [#81](https://github.com/jose-compu/curated-erc/issues/81) |
 | 5006 | Rental NFT (ERC-1155) | ✅ Done (v0.12.0) |
 | 3668 | CCIP Read (Offchain Data) | ✅ Done (v0.13.0) |
@@ -107,22 +107,23 @@ Queued so the next tags do not require another brainstorm. Existing issues stay 
 
 **v0.13.0** — ERC-3668 CCIP Read shipped ([#26](https://github.com/jose-compu/curated-erc/issues/26)).
 
-**Next (not shipped)** — ERC-7540 async ERC-4626 vaults and ERC-7575 multi-asset ERC-4626 vaults ([#25](https://github.com/jose-compu/curated-erc/issues/25)).
+**v0.14.0** — ERC-7540 async vaults and single-entry ERC-7575 shipped ([#25](https://github.com/jose-compu/curated-erc/issues/25)). Shared-NAV multi-asset entry points are not in this tag.
+
+**Next (not shipped)** — ERC-2981 ([#80](https://github.com/jose-compu/curated-erc/issues/80)).
 
 ### Release queue
 
-1. ERC-7540 async ERC-4626 vaults, then ERC-7575 multi-asset vaults ([#25](https://github.com/jose-compu/curated-erc/issues/25)): builds on shipped ERC-4626.
-2. ERC-2981 NFT royalties ([#80](https://github.com/jose-compu/curated-erc/issues/80)): complements the shipped NFT extensions; small mixin surface.
-3. ERC-7535 native-asset ERC-4626 vaults ([#81](https://github.com/jose-compu/curated-erc/issues/81)): builds on shipped ERC-4626; ETH transfer and accounting risk.
-4. ERC-5007 time NFT ([#82](https://github.com/jose-compu/curated-erc/issues/82)): complements ERC-4907 and ERC-5006.
-5. ERC-7786 gateway plus ERC-7930 codec ([#53](https://github.com/jose-compu/curated-erc/issues/53)): Final gateway; ERC-7930 is still Review.
-6. ERC-4337 account and paymaster interfaces ([#52](https://github.com/jose-compu/curated-erc/issues/52)): do not redeploy EntryPoint.
-7. ERC-3643 T-REX ([#23](https://github.com/jose-compu/curated-erc/issues/23)): large compliance surface.
-8. ERC-5564 and ERC-6538 stealth primitives ([#22](https://github.com/jose-compu/curated-erc/issues/22)).
-9. ERC-7631 DN404 ([#21](https://github.com/jose-compu/curated-erc/issues/21)).
-10. ERC-7857 AI agent NFT ([#54](https://github.com/jose-compu/curated-erc/issues/54)): complements shipped ERC-8004.
-11. ERC-7656 contract-linked services ([#83](https://github.com/jose-compu/curated-erc/issues/83)): pairs with #52; ERC-6551 stays on the watchlist.
-12. ERC-7092 financial bonds ([#31](https://github.com/jose-compu/curated-erc/issues/31)), then ERC-3475 abstract storage bonds ([#58](https://github.com/jose-compu/curated-erc/issues/58)).
+1. ERC-2981 NFT royalties ([#80](https://github.com/jose-compu/curated-erc/issues/80)): complements the shipped NFT extensions; small mixin surface.
+2. ERC-7535 native-asset ERC-4626 vaults ([#81](https://github.com/jose-compu/curated-erc/issues/81)): builds on shipped ERC-4626; ETH transfer and accounting risk.
+3. ERC-5007 time NFT ([#82](https://github.com/jose-compu/curated-erc/issues/82)): complements ERC-4907 and ERC-5006.
+4. ERC-7786 gateway plus ERC-7930 codec ([#53](https://github.com/jose-compu/curated-erc/issues/53)): Final gateway; ERC-7930 is still Review.
+5. ERC-4337 account and paymaster interfaces ([#52](https://github.com/jose-compu/curated-erc/issues/52)): do not redeploy EntryPoint.
+6. ERC-3643 T-REX ([#23](https://github.com/jose-compu/curated-erc/issues/23)): large compliance surface.
+7. ERC-5564 and ERC-6538 stealth primitives ([#22](https://github.com/jose-compu/curated-erc/issues/22)).
+8. ERC-7631 DN404 ([#21](https://github.com/jose-compu/curated-erc/issues/21)).
+9. ERC-7857 AI agent NFT ([#54](https://github.com/jose-compu/curated-erc/issues/54)): complements shipped ERC-8004.
+10. ERC-7656 contract-linked services ([#83](https://github.com/jose-compu/curated-erc/issues/83)): pairs with #52; ERC-6551 stays on the watchlist.
+11. ERC-7092 financial bonds ([#31](https://github.com/jose-compu/curated-erc/issues/31)), then ERC-3475 abstract storage bonds ([#58](https://github.com/jose-compu/curated-erc/issues/58)).
 
 **v1.0.0** — SECURITY.md ([#12](https://github.com/jose-compu/curated-erc/issues/12)), token invariants ([#8](https://github.com/jose-compu/curated-erc/issues/8)), upgrade lifecycle tests ([#15](https://github.com/jose-compu/curated-erc/issues/15)).
 

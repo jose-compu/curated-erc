@@ -4,17 +4,17 @@
 
 # Curated ERC
 
-> v0.13.0
+> v0.14.0
 
 Canonical implementations of ERCs with real on-chain traction. Foundry-native, Solidity-tested.
 
-Release banner (v0.13.0): [`img/linkedin-release-banner.jpg`](img/linkedin-release-banner.jpg). Regenerate with:
+Release banner (v0.14.0): [`img/linkedin-release-banner.jpg`](img/linkedin-release-banner.jpg). Regenerate with:
 
 ```bash
-python3 scripts/render-linkedin-banner.py --version 0.13.0 \
-  --subtitle "ERC-3668 CCIP Read" \
-  --detail "ccipReadCallback returns the gateway result only after an ECDSA check bound to this contract, the chain id, extraData, and expiry." \
-  --erc-image website/img/ercs/erc3668.jpg
+python3 scripts/render-linkedin-banner.py --version 0.14.0 \
+  --subtitle "ERC-7540 Async Vaults" \
+  --detail "requestDeposit locks assets under request id 0, previewDeposit reverts, and the claim mints shares at the rate locked when the request is fulfilled." \
+  --erc-image website/img/ercs/erc7540.jpg
 ```
 
 Optional `--detail` adds a short improvement line under the subtitle (up to 3 lines; full text required). For releases that add a **new ERC**, pass `--erc-image website/img/ercs/<id>.jpg` so the left panel shows that ERC’s surrealist painting in a thin frame instead of the large logo, with a small Curated ERC mark in the top-right. Without `--erc-image`, the banner stays unchanged (large logo on the left). Lining figures via `+lnum` when libraqm is available, else `GFSDidot-Regular.ttf` for lines with digits.
@@ -54,6 +54,8 @@ Curated ERC Contracts fills that gap.
 | 2771 | Meta Transactions | Context / Gasless UX |
 | 3156 | Flash Loans | DeFi / Finance |
 | 4626 | Tokenized Vaults | DeFi / Finance |
+| 7540 | Asynchronous Tokenized Vaults | DeFi / Finance |
+| 7575 | External Share Vault (single entry) | DeFi / Finance |
 | 7201 | Namespaced Storage Layout | Utils / Upgrades |
 | 8042 | Diamond Storage | Utils / Upgrades |
 | 2535 | Diamonds (Multi-Facet Proxy) | Proxy / Upgrades |
@@ -61,7 +63,7 @@ Curated ERC Contracts fills that gap.
 | 7818 | Expirable ERC-20 | Token (ERC-20 extension) |
 | 8004 | Trustless Agents | AI Agents (identity, reputation, validation) |
 
-24 standards implemented (non-upgradeable + upgradeable where applicable). Full plan across 40+ ERCs in [ROADMAP.md](./ROADMAP.md). Release history in [CHANGELOG.md](./CHANGELOG.md).
+26 standards implemented (non-upgradeable + upgradeable where applicable). Full plan across 40+ ERCs in [ROADMAP.md](./ROADMAP.md). Release history in [CHANGELOG.md](./CHANGELOG.md).
 
 ## Structure
 
@@ -81,8 +83,9 @@ src/
 │   └── ERC7818/          # Expirable ERC-20 (epoch-based expiry)
 ├── metatx/               # ERC-2771 Trusted Forwarder context
 ├── finance/
-│   ├── ERC3156FlashLender.sol
-│   └── ERC4626/          # Tokenized vaults (shares / assets)
+│   ├── ERC4626/          # Tokenized vaults (shares / assets)
+│   ├── ERC7540/          # Async deposit and redeem requests, operators
+│   └── ERC7575/          # External ERC-20 share, one asset vault
 ├── diamond/              # ERC-2535 Diamonds (multi-facet proxy)
 ├── auth/                 # ERC-4361 Sign-In with Ethereum
 │   ├── SIWE.sol          # Library: ERC-191 hash, verify, parse message
@@ -225,6 +228,34 @@ contract MyVault is ERC4626 {
 
 `previewDeposit` / `previewMint` / `previewWithdraw` / `previewRedeem` report the exchange before execution. The base uses a virtual offset so an empty vault cannot be inflated by a first-depositor donation. ERC-2612 permit and fee-on-transfer assets are left to subclasses.
 
+**ERC-7540 (Async vault)** — request, fulfill, then claim:
+
+```solidity
+import {ERC7540} from "curated-erc/finance/ERC7540/ERC7540.sol";
+
+contract MyAsyncVault is ERC7540 {
+    constructor(IERC20 asset_, address manager_)
+        ERC20("Async Vault", "avMY")
+        ERC7540(asset_, manager_)
+    {}
+}
+```
+
+`requestDeposit` locks assets for `controller` at request id 0, `previewDeposit` reverts, and `deposit(assets, receiver, controller)` mints the shares locked at `fulfillDeposit`. Pending assets stay out of `totalAssets`.
+
+**ERC-7575 (External share vault)** — share token beside the vault:
+
+```solidity
+import {ERC7575Share} from "curated-erc/finance/ERC7575/ERC7575Share.sol";
+import {ERC7575Vault} from "curated-erc/finance/ERC7575/ERC7575Vault.sol";
+
+ERC7575Share shares = new ERC7575Share("Share", "sMY", admin);
+ERC7575Vault vault = new ERC7575Vault(asset, shares);
+shares.setVault(address(asset), address(vault));
+```
+
+The vault is not the ERC-20. `deposit` mints on `shares`. A spender redeem needs `shares.approve(vault, amount)`. `setVault` rejects a second asset.
+
 **ERC-7751 (Wrapped reverts)** — bubble inner failures with structured context:
 
 ```solidity
@@ -364,7 +395,7 @@ Hardhat will compile the contracts in `node_modules/curated-erc` when resolving 
 ```bash
 forge install
 forge build    # via-ir enabled for stack-heavy registry contracts
-forge test -vv # 529 tests (unit + fuzz)
+forge test -vv # 597 tests (unit + fuzz)
 ```
 
 ## npm publishing

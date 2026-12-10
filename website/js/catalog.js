@@ -248,6 +248,32 @@ export const CATALOG = [
     palette: ["#fff8e8", "#d4b06a", "#7a5a28", "#2c2010"],
   },
   {
+    id: "erc7540",
+    number: 7540,
+    name: "Async Vaults",
+    category: "DeFi gallery",
+    wing: "defi",
+    tagline: "Claim when ready",
+    description:
+      "ERC-4626 deposit and redeem requests. Assets lock under request id 0, previewDeposit reverts, and the controller mints shares at the rate locked when the request is fulfilled. Operators act for the owner and the controller.",
+    path: "finance/ERC7540/ERC7540",
+    eip: "https://eips.ethereum.org/EIPS/eip-7540",
+    palette: ["#f8f1e3", "#d4b483", "#6e4c2f", "#24180f"],
+  },
+  {
+    id: "erc7575",
+    number: 7575,
+    name: "External Share Vault",
+    category: "DeFi gallery",
+    wing: "defi",
+    tagline: "Share beside the vault",
+    description:
+      "The ERC-20 share sits outside the vault. deposit mints that share, vault(asset) points back, and a second asset on the same share is rejected.",
+    path: "finance/ERC7575/ERC7575Vault",
+    eip: "https://eips.ethereum.org/EIPS/eip-7575",
+    palette: ["#f4efe4", "#c4b49a", "#5c6b5a", "#1c221c"],
+  },
+  {
     id: "erc7201",
     number: 7201,
     name: "Namespaced Storage",
