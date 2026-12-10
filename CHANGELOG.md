@@ -6,6 +6,13 @@
 
 - **npm** — Trusted Publishing via `.github/workflows/publish.yml`: tag push `v*.*.*`; `workflow_dispatch` with `tag` input; merge-to-`main` trigger when [`.github/npm-publish-tag`](.github/npm-publish-tag) changes (legacy tags: checkout tag + overlay tooling from `main`).
 
+## [0.14.1] — 2026-12-10
+
+### Changed
+
+- **CI** — Affected-test selection via `scripts/affected-tests.sh` (reverse import graph) on pull requests and `main` pushes; parallel `Format` job; single required `CI OK` gate; merge queue and `workflow_dispatch` run the full suite; daily scheduled full run when `main` changed since the last successful schedule; docs-only PRs skip Forge; GitHub Actions and Foundry pinned; improved cache keys
+- **Developer** — Optional `npm run hooks:install` pre-commit hook (format + affected tests)
+
 ## [0.14.0] — 2026-12-10
 
 ### Added

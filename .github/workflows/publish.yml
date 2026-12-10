@@ -33,7 +33,7 @@ jobs:
     steps:
       - name: Read npm publish request (merge to main)
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
@@ -75,7 +75,7 @@ jobs:
           echo "Resolved publish target: ${TAG}"
 
       - name: Checkout tag sources
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           ref: ${{ steps.meta.outputs.tag }}
           persist-credentials: false
@@ -97,7 +97,7 @@ jobs:
           git show "${TOOLING}:scripts/verify-npm-release.js" > scripts/verify-npm-release.js
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: "22"
           registry-url: https://registry.npmjs.org

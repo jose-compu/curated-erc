@@ -4,17 +4,16 @@
 
 # Curated ERC
 
-> v0.14.0
+> v0.14.1
 
 Canonical implementations of ERCs with real on-chain traction. Foundry-native, Solidity-tested.
 
-Release banner (v0.14.0): [`img/linkedin-release-banner.jpg`](img/linkedin-release-banner.jpg). Regenerate with:
+Release banner (v0.14.1): [`img/linkedin-release-banner.jpg`](img/linkedin-release-banner.jpg). Regenerate with:
 
 ```bash
-python3 scripts/render-linkedin-banner.py --version 0.14.0 \
-  --subtitle "ERC-7540 Async Vaults" \
-  --detail "requestDeposit locks assets under request id 0, previewDeposit reverts, and the claim mints shares at the rate locked when the request is fulfilled." \
-  --erc-image website/img/ercs/erc7540.jpg
+python3 scripts/render-linkedin-banner.py --version 0.14.1 \
+  --subtitle "Faster, Safer CI" \
+  --detail "PRs and pre-commit run only the tests affected by the import graph, and a daily full run covers main whenever it changed."
 ```
 
 Optional `--detail` adds a short improvement line under the subtitle (up to 3 lines; full text required). For releases that add a **new ERC**, pass `--erc-image website/img/ercs/<id>.jpg` so the left panel shows that ERC’s surrealist painting in a thin frame instead of the large logo, with a small Curated ERC mark in the top-right. Without `--erc-image`, the banner stays unchanged (large logo on the left). Lining figures via `+lnum` when libraqm is available, else `GFSDidot-Regular.ttf` for lines with digits.
@@ -398,7 +397,11 @@ Hardhat will compile the contracts in `node_modules/curated-erc` when resolving 
 forge install
 forge build    # via-ir enabled for stack-heavy registry contracts
 forge test -vv # 600 tests (unit + fuzz)
+npm run hooks:install   # optional: format + affected tests on commit
+bash scripts/affected-tests.sh --self-check
 ```
+
+CI runs affected tests on pull requests and `main` pushes, a daily full suite when `main` changes, and the full suite on merge queue / manual dispatch. Required check: **CI OK**. See [CONTRIBUTING.md](./CONTRIBUTING.md#continuous-integration).
 
 ## npm publishing
 

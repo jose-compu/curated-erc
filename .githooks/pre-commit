@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(git rev-parse --show-toplevel)"
+cd "$ROOT"
+
+if ! command -v forge >/dev/null 2>&1; then
+  echo "pre-commit: forge not found on PATH; skipping Solidity checks" >&2
+  exit 0
+fi
+
+mapfile -t staged_sol < <(git diff --cached --name-only --diff-filter=ACM | grep -E '\.sol$' || true)
+if ((${#staged_sol[@]} > 0)); then
+  echo "pre-commit: forge fmt --check (${#staged_sol[@]} staged .sol file(s))"
+  forge fmt --check "${staged_sol[@]}"
+fi
+
+export AFFECTED_LOCAL=1
+selection="$(bash scripts/affected-tests.sh HEAD)"
+case "$selection" in
+  FULL)
+    echo "pre-commit: running full test suite"
+    FOUNDRY_PROFILE=ci forge test -vvv
+    ;;
+  NONE)
+    echo "pre-commit: no Solidity tests to run"
+    ;;
+  --match-path*)
+    echo "pre-commit: forge test $selection"
+    # shellcheck disable=SC2086
+    FOUNDRY_PROFILE=ci forge test -vvv $selection
+    ;;
+  *)
+    echo "pre-commit: unexpected affected-tests output: $selection" >&2
+    exit 1
+    ;;
+esac
