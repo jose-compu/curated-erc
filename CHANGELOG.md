@@ -6,6 +6,12 @@
 
 - **npm** — Trusted Publishing via `.github/workflows/publish.yml`: tag push `v*.*.*`; `workflow_dispatch` with `tag` input; merge-to-`main` trigger when [`.github/npm-publish-tag`](.github/npm-publish-tag) changes (legacy tags: checkout tag + overlay tooling from `main`).
 
+## [0.14.2] — 2026-12-10
+
+### Added
+
+- **ERC-1363 tests** — Follow-up `transferAndCall` on remaining balance, stateful invariant handler for callback transfer sequences, and callback data / supply conservation checks ([#79](https://github.com/jose-compu/curated-erc/pull/79), thanks @dreddxyz)
+
 ## [0.14.1] — 2026-12-10
 
 ### Changed

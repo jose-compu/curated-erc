@@ -4,16 +4,16 @@
 
 # Curated ERC
 
-> v0.14.1
+> v0.14.2
 
 Canonical implementations of ERCs with real on-chain traction. Foundry-native, Solidity-tested.
 
-Release banner (v0.14.1): [`img/linkedin-release-banner.jpg`](img/linkedin-release-banner.jpg). Regenerate with:
+Release banner (v0.14.2): [`img/linkedin-release-banner.jpg`](img/linkedin-release-banner.jpg). Regenerate with:
 
 ```bash
-python3 scripts/render-linkedin-banner.py --version 0.14.1 \
-  --subtitle "Faster, Safer CI" \
-  --detail "PRs and pre-commit run only the tests affected by the import graph, and a daily full run covers main whenever it changed."
+python3 scripts/render-linkedin-banner.py --version 0.14.2 \
+  --subtitle "ERC-1363 test depth from the community" \
+  --detail "Thanks to @dreddxyz for follow-up transferAndCall coverage, a stateful invariant handler, and supply conservation checks."
 ```
 
 Optional `--detail` adds a short improvement line under the subtitle (up to 3 lines; full text required). For releases that add a **new ERC**, pass `--erc-image website/img/ercs/<id>.jpg` so the left panel shows that ERC’s surrealist painting in a thin frame instead of the large logo, with a small Curated ERC mark in the top-right. Without `--erc-image`, the banner stays unchanged (large logo on the left). Lining figures via `+lnum` when libraqm is available, else `GFSDidot-Regular.ttf` for lines with digits.
@@ -396,7 +396,7 @@ Hardhat will compile the contracts in `node_modules/curated-erc` when resolving 
 ```bash
 forge install
 forge build    # via-ir enabled for stack-heavy registry contracts
-forge test -vv # 600 tests (unit + fuzz)
+forge test -vv # 602 tests (unit + fuzz)
 npm run hooks:install   # optional: format + affected tests on commit
 bash scripts/affected-tests.sh --self-check
 ```
