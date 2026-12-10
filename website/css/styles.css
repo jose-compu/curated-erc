@@ -178,18 +178,6 @@ a:hover {
   z-index: 1;
 }
 
-.hero-plinth {
-  position: absolute;
-  bottom: 2rem;
-  left: 10%;
-  width: 40%;
-  height: 120px;
-  background: linear-gradient(180deg, transparent, rgba(154, 123, 79, 0.08));
-  border-left: 1px solid var(--line);
-  border-right: 1px solid var(--line);
-  pointer-events: none;
-}
-
 .eyebrow {
   font-size: 0.75rem;
   font-weight: 500;
