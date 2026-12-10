@@ -6,6 +6,18 @@
 
 - **npm** — Trusted Publishing via `.github/workflows/publish.yml`: tag push `v*.*.*`; `workflow_dispatch` with `tag` input; merge-to-`main` trigger when [`.github/npm-publish-tag`](.github/npm-publish-tag) changes (legacy tags: checkout tag + overlay tooling from `main`).
 
+## [0.14.0] — 2026-12-10
+
+### Added
+
+- **ERC-7540** — Asynchronous ERC-4626 vault: `requestDeposit` / `requestRedeem` at request id 0, manager `fulfillDeposit` / `fulfillRedeem`, controller claim via `deposit` / `mint` / `withdraw` / `redeem`, operators, and ERC-165 (`ERC7540`, `ERC7540Upgradeable`) ([#25](https://github.com/jose-compu/curated-erc/issues/25))
+- **ERC-7575** — External share token and single-asset vault: `share()`, `vault(asset)`, `VaultUpdate`. `setVault` rejects a second asset (`ERC7575Share`, `ERC7575Vault`, upgradeable) ([#25](https://github.com/jose-compu/curated-erc/issues/25))
+
+### Security
+
+- **ERC-7540** — pending deposit assets are excluded from `totalAssets`; claim shares are locked at fulfill time and tracked in `unclaimedShares` until mint; redeem fulfillment burns escrowed shares and reserves assets together so a queued deposit cannot fund a redeem. Partial claims use full-precision multiplication so a large claimable position can be split
+- **ERC-7575** — one asset per share token; conversion uses that vault's `issuedShares` and asset balance. `maxMint` stays uncapped when `maxDeposit` is uncapped, including when `_decimalsOffset` is raised ([#audit](docs/audits/2026-12-10-erc7540.md))
+
 ## [0.13.0] — 2026-12-09
 
 ### Added

@@ -1,6 +1,6 @@
 {
   "name": "curated-erc",
-  "version": "0.13.0",
+  "version": "0.14.0",
   "description": "Reference implementations of ERCs with real on-chain traction. Foundry-native, Solidity-tested.",
   "license": "MIT",
   "repository": {
@@ -18,6 +18,8 @@
     "erc2771",
     "erc3156",
     "erc4626",
+    "erc7540",
+    "erc7575",
     "erc4361",
     "erc7818",
     "erc8004",
