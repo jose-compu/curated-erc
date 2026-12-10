@@ -6,6 +6,12 @@
 
 - **npm** — Trusted Publishing via `.github/workflows/publish.yml`: tag push `v*.*.*`; `workflow_dispatch` with `tag` input; merge-to-`main` trigger when [`.github/npm-publish-tag`](.github/npm-publish-tag) changes (legacy tags: checkout tag + overlay tooling from `main`).
 
+## [0.14.3] — 2026-12-10
+
+### Changed
+
+- **README** — CI/license/Solidity/Foundry/PR badges; clearer Foundry and Hardhat install headings; indented code blocks in numbered steps ([#37](https://github.com/jose-compu/curated-erc/pull/37), thanks @Odomushi for [#33](https://github.com/jose-compu/curated-erc/issues/33))
+
 ## [0.14.2] — 2026-12-10
 
 ### Added

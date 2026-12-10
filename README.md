@@ -4,7 +4,7 @@
 
 # Curated ERC
 
-> v0.14.2
+> v0.14.3
 
 <p align="center">
   <a href="https://github.com/jose-compu/curated-erc/actions/workflows/test.yml"><img src="https://github.com/jose-compu/curated-erc/actions/workflows/test.yml/badge.svg" alt="CI" /></a>
@@ -16,12 +16,12 @@
 
 Canonical implementations of ERCs with real on-chain traction. Foundry-native, Solidity-tested.
 
-Release banner (v0.14.2): [`img/linkedin-release-banner.jpg`](img/linkedin-release-banner.jpg). Regenerate with:
+Release banner (v0.14.3): [`img/linkedin-release-banner.jpg`](img/linkedin-release-banner.jpg). Regenerate with:
 
 ```bash
-python3 scripts/render-linkedin-banner.py --version 0.14.2 \
-  --subtitle "ERC-1363 test depth from the community" \
-  --detail "Thanks to @dreddxyz for follow-up transferAndCall coverage, a stateful invariant handler, and supply conservation checks."
+python3 scripts/render-linkedin-banner.py --version 0.14.3 \
+  --subtitle "README polish from the community" \
+  --detail "Thanks to @Odomushi for badges, clearer install headings, and list-friendly code blocks (#37)."
 ```
 
 Optional `--detail` adds a short improvement line under the subtitle (up to 3 lines; full text required). For releases that add a **new ERC**, pass `--erc-image website/img/ercs/<id>.jpg` so the left panel shows that ERC’s surrealist painting in a thin frame instead of the large logo, with a small Curated ERC mark in the top-right. Without `--erc-image`, the banner stays unchanged (large logo on the left). Lining figures via `+lnum` when libraqm is available, else `GFSDidot-Regular.ttf` for lines with digits.
