@@ -81,6 +81,19 @@ export const CATALOG = [
     palette: ["#f0e6f6", "#c77dba", "#7a3d6e", "#2a1024"],
   },
   {
+    id: "erc2981",
+    number: 2981,
+    name: "NFT Royalty Standard",
+    category: "Token salon",
+    wing: "token",
+    tagline: "A share of the sale",
+    description:
+      "Lookup of a royalty receiver and amount for a token id and a sale price. A per-token royalty replaces the default until it is reset. Nothing is paid on transfer.",
+    path: "token/ERC2981",
+    eip: "https://eips.ethereum.org/EIPS/eip-2981",
+    palette: ["#f6edd9", "#c6a15b", "#7a4e2d", "#24170f"],
+  },
+  {
     id: "erc2309",
     number: 2309,
     name: "Consecutive Transfer",
