@@ -6,6 +6,16 @@
 
 - **npm** — Trusted Publishing via `.github/workflows/publish.yml`: tag push `v*.*.*`; `workflow_dispatch` with `tag` input; merge-to-`main` trigger when [`.github/npm-publish-tag`](.github/npm-publish-tag) changes (legacy tags: checkout tag + overlay tooling from `main`).
 
+## [0.15.0] — 2026-12-13
+
+### Added
+
+- **ERC-2981** — NFT royalty lookup: `IERC2981`, `ERC2981`, and `ERC2981Upgradeable`. Default royalty and per-token override, fee denominator 10_000, ERC-165 `0x2a55205a`, ERC-7201 on the upgradeable variant (closes [#80](https://github.com/jose-compu/curated-erc/issues/80))
+
+### Security
+
+- **ERC-2981** — `royaltyInfo` uses checked multiplication and rounds down. The returned amount stays within the sale price. Setting a royalty rejects the zero address. An unset, deleted, or reset royalty returns a zero amount. The mixin has no payment path ([#audit](docs/audits/2026-12-13-erc2981.md))
+
 ## [0.14.3] — 2026-12-10
 
 ### Changed

@@ -4,7 +4,7 @@
 
 # Curated ERC
 
-> v0.14.3
+> v0.15.0
 
 <p align="center">
   <a href="https://github.com/jose-compu/curated-erc/actions/workflows/test.yml"><img src="https://github.com/jose-compu/curated-erc/actions/workflows/test.yml/badge.svg" alt="CI" /></a>
@@ -16,12 +16,13 @@
 
 Canonical implementations of ERCs with real on-chain traction. Foundry-native, Solidity-tested.
 
-Release banner (v0.14.3): [`img/linkedin-release-banner.jpg`](img/linkedin-release-banner.jpg). Regenerate with:
+Release banner (v0.15.0): [`img/linkedin-release-banner.jpg`](img/linkedin-release-banner.jpg). Regenerate with:
 
 ```bash
-python3 scripts/render-linkedin-banner.py --version 0.14.3 \
-  --subtitle "README polish from the community" \
-  --detail "Thanks to @Odomushi for badges, clearer install headings, and list-friendly code blocks (#37)."
+python3 scripts/render-linkedin-banner.py --version 0.15.0 \
+  --subtitle "ERC-2981 NFT royalty lookup" \
+  --detail "royaltyInfo returns a receiver and a floored share of the sale price, with a default and a per-token override." \
+  --erc-image website/img/ercs/erc2981.jpg
 ```
 
 Optional `--detail` adds a short improvement line under the subtitle (up to 3 lines; full text required). For releases that add a **new ERC**, pass `--erc-image website/img/ercs/<id>.jpg` so the left panel shows that ERC’s surrealist painting in a thin frame instead of the large logo, with a small Curated ERC mark in the top-right. Without `--erc-image`, the banner stays unchanged (large logo on the left). Lining figures via `+lnum` when libraqm is available, else `GFSDidot-Regular.ttf` for lines with digits.
@@ -49,6 +50,7 @@ Curated ERC Contracts fills that gap.
 | 5006 | Rental NFT (ERC-1155) | Token (ERC-1155 extension) |
 | 4906 | Metadata Update Extension | Token (ERC-721 extension) |
 | 5484 | Consensual Soulbound Tokens | Token (ERC-721 extension) |
+| 2981 | NFT Royalty Standard | Token (mixin) |
 | 2309 | Consecutive Transfer (Batch Mint) | Token (ERC-721 extension) |
 | 3525 | Semi-Fungible Token | Token (ERC-721 compatible) |
 | 6909 | Minimal Multi-Token Interface | Token |
@@ -70,7 +72,7 @@ Curated ERC Contracts fills that gap.
 | 7818 | Expirable ERC-20 | Token (ERC-20 extension) |
 | 8004 | Trustless Agents | AI Agents (identity, reputation, validation) |
 
-26 standards implemented (non-upgradeable + upgradeable where applicable). Full plan across 40+ ERCs in [ROADMAP.md](./ROADMAP.md). Release history in [CHANGELOG.md](./CHANGELOG.md).
+27 standards implemented (non-upgradeable + upgradeable where applicable). Full plan across 40+ ERCs in [ROADMAP.md](./ROADMAP.md). Release history in [CHANGELOG.md](./CHANGELOG.md).
 
 ## Structure
 
@@ -87,6 +89,7 @@ src/
 │   ├── ERC5006/          # Rental NFT for ERC-1155 (escrowed user records)
 │   ├── ERC5192/          # Soulbound NFT (non-transferable)
 │   ├── ERC5484/          # Consensual Soulbound Tokens (burn authorization)
+│   ├── ERC2981/          # NFT Royalty Standard (default and per-token lookup)
 │   └── ERC7818/          # Expirable ERC-20 (epoch-based expiry)
 ├── metatx/               # ERC-2771 Trusted Forwarder context
 ├── finance/
@@ -152,6 +155,21 @@ contract MyPayableToken is ERC1363 {
     }
 }
 ```
+
+```solidity
+import {ERC2981} from "curated-erc/token/ERC2981/ERC2981.sol";
+
+abstract contract WithRoyalties is ERC2981 {
+    address public admin;
+
+    function setDefaultRoyalty(address receiver, uint96 feeNumerator) external {
+        require(msg.sender == admin, "admin");
+        _setDefaultRoyalty(receiver, feeNumerator);
+    }
+}
+```
+
+`royaltyInfo(tokenId, salePrice)` returns the receiver and `salePrice * feeNumerator / 10000`, using the per-token royalty when its receiver is set and the default otherwise. The mixin does not move tokens on transfer.
 
 **ERC-4361 (SIWE)** — verify a signed login message on-chain:
 
@@ -404,7 +422,7 @@ Hardhat will compile the contracts in `node_modules/curated-erc` when resolving 
 ```bash
 forge install
 forge build    # via-ir enabled for stack-heavy registry contracts
-forge test -vv # 602 tests (unit + fuzz)
+forge test -vv # 629 tests (unit + fuzz)
 npm run hooks:install   # optional: format + affected tests on commit
 bash scripts/affected-tests.sh --self-check
 ```
