@@ -10,6 +10,7 @@ import {IERC165} from "@openzeppelin/contracts/utils/introspection/IERC165.sol";
  *
  * `royaltyInfo` reports who should be paid, and how much, for a sale at `salePrice`.
  * The call does not transfer tokens or ETH. Payment is voluntary.
+ * ERC-2981 defines no events. Indexers read `royaltyInfo`.
  */
 interface IERC2981 is IERC165 {
     /**
