@@ -6,6 +6,16 @@
 
 - **npm** — Trusted Publishing via `.github/workflows/publish.yml`: tag push `v*.*.*`; `workflow_dispatch` with `tag` input; merge-to-`main` trigger when [`.github/npm-publish-tag`](.github/npm-publish-tag) changes (legacy tags: checkout tag + overlay tooling from `main`).
 
+## [0.17.0] — 2026-12-14
+
+### Added
+
+- **ERC-5007** — Time NFT on ERC-721: `IERC5007`, `ERC5007`, and `ERC5007Upgradeable`, plus `IERC5007Composable`, `ERC5007Composable`, and `ERC5007ComposableUpgradeable`. Windows are `uint64`. ERC-165 `0x7a0cdf92` and `0x75cf3842`. ERC-7201 on the upgradeable variants (closes [#82](https://github.com/jose-compu/curated-erc/issues/82))
+
+### Security
+
+- **ERC-5007** — Mint reverts when `startTime > endTime` and takes `uint64` arguments, so a wider timestamp is not downcast. Views revert for a missing token. Split and merge require the owner or an approved operator, burn the source token before either mint, and keep a closed partition with no shared second and no gap. The EIP comment `0xf140be0d` is not the selector XOR. This release advertises `0x7a0cdf92` ([#audit](docs/audits/2026-12-14-erc5007.md))
+
 ## [0.16.0] — 2026-12-14
 
 ### Added
