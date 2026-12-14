@@ -29,8 +29,11 @@ import {IERC7535} from "./IERC7535.sol";
  *
  * Prefer `_decimalsOffset() >= 3` and a non-trivial seed deposit on empty vaults.
  * Subclasses may override {_decimalsOffset}, {totalAssets}, {_deposit}, and
- * {_withdraw}. A subclass payable function must not leave unintended ETH on the
- * contract, because any balance change affects {totalAssets}.
+ * {_withdraw}. Conversion reads {totalAssets}, so an override prices deposits
+ * and withdrawals. An override that includes this contract's ETH balance must
+ * exclude in-flight `msg.value`, which {_totalAssetsManaged} does. A subclass
+ * payable function must not leave unintended ETH on the contract, because any
+ * balance change affects {totalAssets}.
  */
 abstract contract ERC7535 is ERC20, ReentrancyGuard, ERC165, IERC7535 {
     using Math for uint256;
@@ -60,7 +63,8 @@ abstract contract ERC7535 is ERC20, ReentrancyGuard, ERC165, IERC7535 {
     }
 
     /// @dev External views see the full balance (`msg.value == 0`), including forced ETH.
-    ///      Deposit and mint run in a value call, so this subtracts in-flight value.
+    ///      Deposit and mint run in a value call, so the default subtracts in-flight value.
+    ///      An override that counts this contract's balance must do the same.
     /// @inheritdoc IERC7535
     function totalAssets() public view virtual returns (uint256) {
         return _totalAssetsManaged();
@@ -208,12 +212,12 @@ abstract contract ERC7535 is ERC20, ReentrancyGuard, ERC165, IERC7535 {
 
     /// @dev `assets * (supply + 10 ** offset) / (totalAssets + 1)` with `rounding`.
     function _convertToShares(uint256 assets, Math.Rounding rounding) internal view virtual returns (uint256) {
-        return assets.mulDiv(totalSupply() + 10 ** _decimalsOffset(), _totalAssetsManaged() + 1, rounding);
+        return assets.mulDiv(totalSupply() + 10 ** _decimalsOffset(), totalAssets() + 1, rounding);
     }
 
     /// @dev `shares * (totalAssets + 1) / (supply + 10 ** offset)` with `rounding`.
     function _convertToAssets(uint256 shares, Math.Rounding rounding) internal view virtual returns (uint256) {
-        return shares.mulDiv(_totalAssetsManaged() + 1, totalSupply() + 10 ** _decimalsOffset(), rounding);
+        return shares.mulDiv(totalAssets() + 1, totalSupply() + 10 ** _decimalsOffset(), rounding);
     }
 
     /// @dev Mint `shares` to `receiver`, emit {Deposit}. Ether is already on the contract.

@@ -14,7 +14,7 @@
 
 ### Security
 
-- **ERC-7535** — `deposit` reverts unless `msg.value == assets`. `mint` takes `previewMint` (rounded up) and refunds the surplus with `call`, reverting if that refund fails. Share math uses `address(this).balance - msg.value`, so in-flight ether is not priced in, and forced ether (selfdestruct or a raw balance increase) mints no shares. `withdraw` and `redeem` reject the zero receiver, burn shares, then `call`, revert if the call fails, and sit behind a reentrancy guard. The virtual offset matches ERC-4626 ([#audit](docs/audits/2026-12-14-erc7535.md))
+- **ERC-7535** — `deposit` reverts unless `msg.value == assets`. `mint` takes `previewMint` (rounded up) and refunds the surplus with `call`, reverting if that refund fails. Share math uses `totalAssets()`, whose default is `address(this).balance - msg.value`, so in-flight ether is not priced in and a `totalAssets` override cannot diverge from the share price. An override that includes the contract balance must still exclude in-flight `msg.value`. Forced ether (selfdestruct or a raw balance increase) mints no shares. `withdraw` and `redeem` reject the zero receiver, burn shares, then `call`, revert if the call fails, and sit behind a reentrancy guard. The virtual offset matches ERC-4626 ([#audit](docs/audits/2026-12-14-erc7535.md))
 
 ## [0.15.0] — 2026-12-13
 

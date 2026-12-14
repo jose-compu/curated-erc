@@ -47,6 +47,37 @@ contract CappedMintEthVault is ERC7535 {
     }
 }
 
+/// @dev Reports idle ETH plus assets held outside the contract.
+contract ManagedAssetEthVault is ERC7535 {
+    uint256 public externalAssets;
+
+    constructor() ERC20("Managed ETH", "vMETH") {}
+
+    function setExternalAssets(uint256 amount) external {
+        externalAssets = amount;
+    }
+
+    function totalAssets() public view override returns (uint256) {
+        return _totalAssetsManaged() + externalAssets;
+    }
+}
+
+contract ManagedAssetEthVaultUpgradeable is ERC7535Upgradeable {
+    uint256 public externalAssets;
+
+    function initialize(string memory name_, string memory symbol_) external initializer {
+        __ERC7535_init(name_, symbol_);
+    }
+
+    function setExternalAssets(uint256 amount) external {
+        externalAssets = amount;
+    }
+
+    function totalAssets() public view override returns (uint256) {
+        return _totalAssetsManaged() + externalAssets;
+    }
+}
+
 contract MockEthVaultUpgradeable is ERC7535Upgradeable {
     function initialize(string memory name_, string memory symbol_) external initializer {
         __ERC7535_init(name_, symbol_);
@@ -387,6 +418,41 @@ contract ERC7535Test is Test {
         vm.deal(address(vault), 500 ether);
         assertEq(vault.totalAssets(), 500 ether);
         assertEq(vault.totalSupply(), 0);
+    }
+
+    /// @dev Conversion must follow an override of `totalAssets`, and a value-call must still exclude `msg.value`.
+    function test_totalAssetsOverride_pricesDeposit() public {
+        uint256 assets = 100 ether;
+        ManagedAssetEthVault managed = new ManagedAssetEthVault();
+        vm.prank(alice);
+        managed.deposit{value: assets}(assets, alice);
+        managed.setExternalAssets(assets);
+        uint256 expected = _expectedShares(assets, managed.totalSupply(), managed.totalAssets());
+        assertEq(managed.totalAssets(), 200 ether);
+        assertLt(expected, assets);
+        assertEq(managed.previewDeposit(assets), expected);
+        assertEq(managed.previewMint(expected), assets);
+        vm.prank(bob);
+        uint256 minted = managed.deposit{value: assets}(assets, bob);
+        assertEq(minted, expected);
+        assertEq(managed.totalAssets(), 300 ether);
+
+        ManagedAssetEthVaultUpgradeable impl = new ManagedAssetEthVaultUpgradeable();
+        ERC1967Proxy proxy = new ERC1967Proxy(
+            address(impl), abi.encodeCall(ManagedAssetEthVaultUpgradeable.initialize, ("Managed ETH", "vMETH"))
+        );
+        ManagedAssetEthVaultUpgradeable proxied = ManagedAssetEthVaultUpgradeable(address(proxy));
+        vm.prank(alice);
+        proxied.deposit{value: assets}(assets, alice);
+        proxied.setExternalAssets(assets);
+        uint256 expectedProxy = _expectedShares(assets, proxied.totalSupply(), proxied.totalAssets());
+        assertEq(proxied.previewDeposit(assets), expectedProxy);
+        vm.prank(bob);
+        assertEq(proxied.deposit{value: assets}(assets, bob), expectedProxy);
+    }
+
+    function _expectedShares(uint256 assets, uint256 supply, uint256 reportedAssets) internal pure returns (uint256) {
+        return assets * (supply + 1) / (reportedAssets + 1);
     }
 
     function test_selfdestruct_increasesAssetsNotShares() public {

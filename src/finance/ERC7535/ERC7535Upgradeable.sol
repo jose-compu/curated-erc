@@ -90,6 +90,8 @@ abstract contract ERC7535Upgradeable is Initializable, ERC20Upgradeable, ERC165U
         return _totalAssetsManaged();
     }
 
+    /// @dev ETH balance excluding in-flight `msg.value`. Default body of {totalAssets}.
+    ///      An override of {totalAssets} that counts this balance must keep that exclusion.
     function _totalAssetsManaged() internal view virtual returns (uint256) {
         return address(this).balance - msg.value;
     }
@@ -229,11 +231,11 @@ abstract contract ERC7535Upgradeable is Initializable, ERC20Upgradeable, ERC165U
     }
 
     function _convertToShares(uint256 assets, Math.Rounding rounding) internal view virtual returns (uint256) {
-        return assets.mulDiv(totalSupply() + 10 ** _decimalsOffset(), _totalAssetsManaged() + 1, rounding);
+        return assets.mulDiv(totalSupply() + 10 ** _decimalsOffset(), totalAssets() + 1, rounding);
     }
 
     function _convertToAssets(uint256 shares, Math.Rounding rounding) internal view virtual returns (uint256) {
-        return shares.mulDiv(_totalAssetsManaged() + 1, totalSupply() + 10 ** _decimalsOffset(), rounding);
+        return shares.mulDiv(totalAssets() + 1, totalSupply() + 10 ** _decimalsOffset(), rounding);
     }
 
     function _deposit(address caller, address receiver, uint256 assets, uint256 shares) internal virtual {
