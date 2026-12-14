@@ -4,7 +4,7 @@
 
 # Curated ERC
 
-> v0.15.0
+> v0.16.0
 
 <p align="center">
   <a href="https://github.com/jose-compu/curated-erc/actions/workflows/test.yml"><img src="https://github.com/jose-compu/curated-erc/actions/workflows/test.yml/badge.svg" alt="CI" /></a>
@@ -16,13 +16,13 @@
 
 Canonical implementations of ERCs with real on-chain traction. Foundry-native, Solidity-tested.
 
-Release banner (v0.15.0): [`img/linkedin-release-banner.jpg`](img/linkedin-release-banner.jpg). Regenerate with:
+Release banner (v0.16.0): [`img/linkedin-release-banner.jpg`](img/linkedin-release-banner.jpg). Regenerate with:
 
 ```bash
-python3 scripts/render-linkedin-banner.py --version 0.15.0 \
-  --subtitle "ERC-2981 NFT royalty lookup" \
-  --detail "royaltyInfo returns a receiver and a floored share of the sale price, with a default and a per-token override." \
-  --erc-image website/img/ercs/erc2981.jpg
+python3 scripts/render-linkedin-banner.py --version 0.16.0 \
+  --subtitle "ERC-7535 native ETH vaults" \
+  --detail "deposit requires msg.value to equal assets, and mint refunds any leftover wei with a call." \
+  --erc-image website/img/ercs/erc7535.jpg
 ```
 
 Optional `--detail` adds a short improvement line under the subtitle (up to 3 lines; full text required). For releases that add a **new ERC**, pass `--erc-image website/img/ercs/<id>.jpg` so the left panel shows that ERC’s surrealist painting in a thin frame instead of the large logo, with a small Curated ERC mark in the top-right. Without `--erc-image`, the banner stays unchanged (large logo on the left). Lining figures via `+lnum` when libraqm is available, else `GFSDidot-Regular.ttf` for lines with digits.
@@ -63,6 +63,7 @@ Curated ERC Contracts fills that gap.
 | 2771 | Meta Transactions | Context / Gasless UX |
 | 3156 | Flash Loans | DeFi / Finance |
 | 4626 | Tokenized Vaults | DeFi / Finance |
+| 7535 | Native Asset Vault (ETH) | DeFi / Finance |
 | 7540 | Asynchronous Tokenized Vaults | DeFi / Finance |
 | 7575 | External Share Vault (single entry) | DeFi / Finance |
 | 7201 | Namespaced Storage Layout | Utils / Upgrades |
@@ -72,7 +73,7 @@ Curated ERC Contracts fills that gap.
 | 7818 | Expirable ERC-20 | Token (ERC-20 extension) |
 | 8004 | Trustless Agents | AI Agents (identity, reputation, validation) |
 
-27 standards implemented (non-upgradeable + upgradeable where applicable). Full plan across 40+ ERCs in [ROADMAP.md](./ROADMAP.md). Release history in [CHANGELOG.md](./CHANGELOG.md).
+28 standards implemented (non-upgradeable + upgradeable where applicable). Full plan across 40+ ERCs in [ROADMAP.md](./ROADMAP.md). Release history in [CHANGELOG.md](./CHANGELOG.md).
 
 ## Structure
 
@@ -94,6 +95,7 @@ src/
 ├── metatx/               # ERC-2771 Trusted Forwarder context
 ├── finance/
 │   ├── ERC4626/          # Tokenized vaults (shares / assets)
+│   ├── ERC7535/          # Native ETH vault, ERC-7528 asset sentinel
 │   ├── ERC7540/          # Async deposit and redeem requests, operators
 │   └── ERC7575/          # External ERC-20 share, one asset vault
 ├── diamond/              # ERC-2535 Diamonds (multi-facet proxy)
@@ -252,6 +254,19 @@ contract MyVault is ERC4626 {
 ```
 
 `previewDeposit` / `previewMint` / `previewWithdraw` / `previewRedeem` report the exchange before execution. The base uses a virtual offset so an empty vault cannot be inflated by a first-depositor donation. ERC-2612 permit and fee-on-transfer assets are left to subclasses.
+
+**ERC-7535 (Native ETH vault)** — ERC-20 shares redeemable for ether:
+
+```solidity
+import {ERC7535} from "curated-erc/finance/ERC7535/ERC7535.sol";
+import {ERC20} from "@openzeppelin/contracts/token/ERC20/ERC20.sol";
+
+contract MyEthVault is ERC7535 {
+    constructor() ERC20("ETH Vault", "vETH") {}
+}
+```
+
+`asset()` is `0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE`. `deposit` reverts unless `msg.value` equals `assets`. `mint` refunds leftover wei to `msg.sender`. Do not use this base for WETH.
 
 **ERC-7540 (Async vault)** — request, fulfill, then claim:
 
@@ -422,7 +437,7 @@ Hardhat will compile the contracts in `node_modules/curated-erc` when resolving 
 ```bash
 forge install
 forge build    # via-ir enabled for stack-heavy registry contracts
-forge test -vv # 629 tests (unit + fuzz)
+forge test -vv # 677 tests (unit + fuzz)
 npm run hooks:install   # optional: format + affected tests on commit
 bash scripts/affected-tests.sh --self-check
 ```
