@@ -261,6 +261,19 @@ export const CATALOG = [
     palette: ["#fff8e8", "#d4b06a", "#7a5a28", "#2c2010"],
   },
   {
+    id: "erc7535",
+    number: 7535,
+    name: "Native Asset Vault",
+    category: "DeFi gallery",
+    wing: "defi",
+    tagline: "Ether in, shares out",
+    description:
+      "ERC-4626 vault whose asset is native ETH. deposit requires msg.value to equal assets. mint refunds leftover wei. Shares price the balance without the ether still in flight.",
+    path: "finance/ERC7535/ERC7535",
+    eip: "https://eips.ethereum.org/EIPS/eip-7535",
+    palette: ["#f7f1e4", "#d7c4a1", "#6d7c86", "#1b2428"],
+  },
+  {
     id: "erc7540",
     number: 7540,
     name: "Async Vaults",

@@ -6,6 +6,16 @@
 
 - **npm** — Trusted Publishing via `.github/workflows/publish.yml`: tag push `v*.*.*`; `workflow_dispatch` with `tag` input; merge-to-`main` trigger when [`.github/npm-publish-tag`](.github/npm-publish-tag) changes (legacy tags: checkout tag + overlay tooling from `main`).
 
+## [0.16.0] — 2026-12-14
+
+### Added
+
+- **ERC-7535** — Native-asset ERC-4626 vault: `IERC7535`, `ERC7535`, and `ERC7535Upgradeable`. `asset()` returns the ERC-7528 sentinel `0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE`. `deposit` and `mint` are payable. ERC-165 `0x87dfe5a0`. ERC-7201 on the upgradeable variant (closes [#81](https://github.com/jose-compu/curated-erc/issues/81))
+
+### Security
+
+- **ERC-7535** — `deposit` reverts unless `msg.value == assets`. `mint` takes `previewMint` (rounded up) and refunds the surplus with `call`, reverting if that refund fails. Share math uses `address(this).balance - msg.value`, so in-flight ether is not priced in, and forced ether (selfdestruct or a raw balance increase) mints no shares. `withdraw` and `redeem` reject the zero receiver, burn shares, then `call`, revert if the call fails, and sit behind a reentrancy guard. The virtual offset matches ERC-4626 ([#audit](docs/audits/2026-12-14-erc7535.md))
+
 ## [0.15.0] — 2026-12-13
 
 ### Added
