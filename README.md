@@ -4,7 +4,7 @@
 
 # Curated ERC
 
-> v0.16.0
+> v0.17.0
 
 <p align="center">
   <a href="https://github.com/jose-compu/curated-erc/actions/workflows/test.yml"><img src="https://github.com/jose-compu/curated-erc/actions/workflows/test.yml/badge.svg" alt="CI" /></a>
@@ -16,13 +16,13 @@
 
 Canonical implementations of ERCs with real on-chain traction. Foundry-native, Solidity-tested.
 
-Release banner (v0.16.0): [`img/linkedin-release-banner.jpg`](img/linkedin-release-banner.jpg). Regenerate with:
+Release banner (v0.17.0): [`img/linkedin-release-banner.jpg`](img/linkedin-release-banner.jpg). Regenerate with:
 
 ```bash
-python3 scripts/render-linkedin-banner.py --version 0.16.0 \
-  --subtitle "ERC-7535 native ETH vaults" \
-  --detail "deposit requires msg.value to equal assets, and mint refunds any leftover wei with a call." \
-  --erc-image website/img/ercs/erc7535.jpg
+python3 scripts/render-linkedin-banner.py --version 0.17.0 \
+  --subtitle "ERC-5007 time NFTs" \
+  --detail "startTime and endTime are uint64, and split burns the source token before it mints the two slices." \
+  --erc-image website/img/ercs/erc5007.jpg
 ```
 
 Optional `--detail` adds a short improvement line under the subtitle (up to 3 lines; full text required). For releases that add a **new ERC**, pass `--erc-image website/img/ercs/<id>.jpg` so the left panel shows that ERC’s surrealist painting in a thin frame instead of the large logo, with a small Curated ERC mark in the top-right. Without `--erc-image`, the banner stays unchanged (large logo on the left). Lining figures via `+lnum` when libraqm is available, else `GFSDidot-Regular.ttf` for lines with digits.
@@ -48,6 +48,7 @@ Curated ERC Contracts fills that gap.
 | 5192 | Minimal Soulbound NFT | Token (ERC-721 extension) |
 | 4907 | Rental NFT | Token (ERC-721 extension) |
 | 5006 | Rental NFT (ERC-1155) | Token (ERC-1155 extension) |
+| 5007 | Time NFT | Token (ERC-721 extension) |
 | 4906 | Metadata Update Extension | Token (ERC-721 extension) |
 | 5484 | Consensual Soulbound Tokens | Token (ERC-721 extension) |
 | 2981 | NFT Royalty Standard | Token (mixin) |
@@ -73,7 +74,7 @@ Curated ERC Contracts fills that gap.
 | 7818 | Expirable ERC-20 | Token (ERC-20 extension) |
 | 8004 | Trustless Agents | AI Agents (identity, reputation, validation) |
 
-28 standards implemented (non-upgradeable + upgradeable where applicable). Full plan across 40+ ERCs in [ROADMAP.md](./ROADMAP.md). Release history in [CHANGELOG.md](./CHANGELOG.md).
+29 standards implemented (non-upgradeable + upgradeable where applicable). Full plan across 40+ ERCs in [ROADMAP.md](./ROADMAP.md). Release history in [CHANGELOG.md](./CHANGELOG.md).
 
 ## Structure
 
@@ -88,6 +89,7 @@ src/
 │   ├── ERC7943/          # Universal RWA Interface (freeze & seizure)
 │   ├── ERC4907/          # Rental NFT (user/owner split with expiry)
 │   ├── ERC5006/          # Rental NFT for ERC-1155 (escrowed user records)
+│   ├── ERC5007/          # Time NFT (uint64 window, optional split/merge)
 │   ├── ERC5192/          # Soulbound NFT (non-transferable)
 │   ├── ERC5484/          # Consensual Soulbound Tokens (burn authorization)
 │   ├── ERC2981/          # NFT Royalty Standard (default and per-token lookup)
@@ -355,6 +357,23 @@ contract MyRental is ERC5006 {
 }
 ```
 
+**ERC-5007 (Time NFT)** — ERC-721 token with a uint64 window:
+
+```solidity
+import {ERC5007} from "curated-erc/token/ERC5007/ERC5007.sol";
+import {ERC721} from "@openzeppelin/contracts/token/ERC721/ERC721.sol";
+
+contract MyTimeNFT is ERC5007 {
+    constructor() ERC721("Time", "TIME") {}
+
+    function mint(address to, uint256 tokenId, uint64 startTime, uint64 endTime) external {
+        _mintTimeNft(to, tokenId, startTime, endTime);
+    }
+}
+```
+
+`startTime` and `endTime` revert when the token does not exist. Mint reverts when `startTime` is after `endTime`. A transfer keeps the window. Split and merge are on `ERC5007Composable`, not on this base. `assetId` 0 is valid only when `mint` is given that id.
+
 **ERC-3668 (CCIP Read)** — revert with `OffchainLookup` so a client can query a gateway and call `ccipReadCallback`; the callback verifies an ECDSA attestation bound to this contract, chain id, `extraData`, and expiry.
 
 ```solidity
@@ -437,7 +456,7 @@ Hardhat will compile the contracts in `node_modules/curated-erc` when resolving 
 ```bash
 forge install
 forge build    # via-ir enabled for stack-heavy registry contracts
-forge test -vv # 677 tests (unit + fuzz)
+forge test -vv # 727 tests (unit + fuzz)
 npm run hooks:install   # optional: format + affected tests on commit
 bash scripts/affected-tests.sh --self-check
 ```

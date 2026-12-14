@@ -55,6 +55,19 @@ export const CATALOG = [
     palette: ["#f3efe4", "#c4a46a", "#3d6b66", "#1c2422"],
   },
   {
+    id: "erc5007",
+    number: 5007,
+    name: "Time NFT",
+    category: "Token salon",
+    wing: "token",
+    tagline: "A dated canvas",
+    description:
+      "ERC-721 with a uint64 start and end. The optional composable extension splits one token into two adjacent slices and merges slices that meet.",
+    path: "token/ERC5007/ERC5007",
+    eip: "https://eips.ethereum.org/EIPS/eip-5007",
+    palette: ["#f6efe2", "#c4894a", "#3e4c6b", "#1a1c24"],
+  },
+  {
     id: "erc4906",
     number: 4906,
     name: "Metadata Update",
