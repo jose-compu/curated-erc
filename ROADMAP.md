@@ -2,7 +2,7 @@
 
 Foundry-native, Solidity-tested reference implementations of ERCs with strong community traction.
 
-Latest release: **[v0.17.0](https://github.com/jose-compu/curated-erc/releases/tag/v0.17.0)** (29 standards, 727 tests). The next tag is planned, not shipped.
+Latest release: **[v0.18.0](https://github.com/jose-compu/curated-erc/releases/tag/v0.18.0)** (30 standards, 783 tests). The next tag is planned, not shipped.
 
 Status is refreshed against **Final** ERCs with 2026 on-chain / protocol traction. Draft and Review standards stay on the watchlist until they finalize. Existing issues are the source of truth for scope.
 
@@ -30,7 +30,7 @@ Status is refreshed against **Final** ERCs with 2026 on-chain / protocol tractio
 | 6538 | Stealth Meta-Address Registry | 🔲 [#22](https://github.com/jose-compu/curated-erc/issues/22) |
 | 4361 | Sign-In with Ethereum (SIWE Verifier) | ✅ Done |
 | 7631 | Dual Nature Token Pair (DN404) | 🔲 [#21](https://github.com/jose-compu/curated-erc/issues/21) |
-| 4337 | Account Abstraction (alt-mempool accounts) | 🔲 [#52](https://github.com/jose-compu/curated-erc/issues/52) |
+| 4337 | Account Abstraction (alt-mempool accounts) | ✅ Done (v0.18.0) |
 | 7656 | Generalized Contract-Linked Services | 🔲 [#83](https://github.com/jose-compu/curated-erc/issues/83) |
 | 7786 | Cross-Chain Messaging Gateway | 🔲 [#53](https://github.com/jose-compu/curated-erc/issues/53) |
 | 7943 | uRWA Universal RWA Interface | ✅ Done (v0.11.0) |
@@ -115,18 +115,19 @@ Queued so the next tags do not require another brainstorm. Existing issues stay 
 
 **v0.17.0** — ERC-5007 time NFTs, including the composable split and merge, shipped ([#82](https://github.com/jose-compu/curated-erc/issues/82)).
 
+**v0.18.0** — ERC-4337 account abstraction v0.8 interfaces and base contracts shipped ([#52](https://github.com/jose-compu/curated-erc/issues/52)).
+
 **Next (not shipped)** — ERC-7786 plus ERC-7930 ([#53](https://github.com/jose-compu/curated-erc/issues/53)).
 
 ### Release queue
 
 1. ERC-7786 gateway plus ERC-7930 codec ([#53](https://github.com/jose-compu/curated-erc/issues/53)): Final gateway; ERC-7930 is still Review.
-2. ERC-4337 account and paymaster interfaces ([#52](https://github.com/jose-compu/curated-erc/issues/52)): do not redeploy EntryPoint.
-3. ERC-3643 T-REX ([#23](https://github.com/jose-compu/curated-erc/issues/23)): large compliance surface.
-4. ERC-5564 and ERC-6538 stealth primitives ([#22](https://github.com/jose-compu/curated-erc/issues/22)).
-5. ERC-7631 DN404 ([#21](https://github.com/jose-compu/curated-erc/issues/21)).
-6. ERC-7857 AI agent NFT ([#54](https://github.com/jose-compu/curated-erc/issues/54)): complements shipped ERC-8004.
-7. ERC-7656 contract-linked services ([#83](https://github.com/jose-compu/curated-erc/issues/83)): pairs with #52; ERC-6551 stays on the watchlist.
-8. ERC-7092 financial bonds ([#31](https://github.com/jose-compu/curated-erc/issues/31)), then ERC-3475 abstract storage bonds ([#58](https://github.com/jose-compu/curated-erc/issues/58)).
+2. ERC-3643 T-REX ([#23](https://github.com/jose-compu/curated-erc/issues/23)): large compliance surface.
+3. ERC-5564 and ERC-6538 stealth primitives ([#22](https://github.com/jose-compu/curated-erc/issues/22)).
+4. ERC-7631 DN404 ([#21](https://github.com/jose-compu/curated-erc/issues/21)).
+5. ERC-7857 AI agent NFT ([#54](https://github.com/jose-compu/curated-erc/issues/54)): complements shipped ERC-8004.
+6. ERC-7656 contract-linked services ([#83](https://github.com/jose-compu/curated-erc/issues/83)): pairs with #52; ERC-6551 stays on the watchlist.
+7. ERC-7092 financial bonds ([#31](https://github.com/jose-compu/curated-erc/issues/31)), then ERC-3475 abstract storage bonds ([#58](https://github.com/jose-compu/curated-erc/issues/58)).
 
 **v1.0.0** — SECURITY.md ([#12](https://github.com/jose-compu/curated-erc/issues/12)), token invariants ([#8](https://github.com/jose-compu/curated-erc/issues/8)), upgrade lifecycle tests ([#15](https://github.com/jose-compu/curated-erc/issues/15)).
 

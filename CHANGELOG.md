@@ -6,6 +6,16 @@
 
 - **npm** — Trusted Publishing via `.github/workflows/publish.yml`: tag push `v*.*.*`; `workflow_dispatch` with `tag` input; merge-to-`main` trigger when [`.github/npm-publish-tag`](.github/npm-publish-tag) changes (legacy tags: checkout tag + overlay tooling from `main`).
 
+## [0.18.0] — 2026-12-28
+
+### Added
+
+- **ERC-4337** — Account Abstraction v0.8 interfaces and base contracts: `PackedUserOperation`, `IAccount`, `IAccountExecute`, `IPaymaster`, `IAggregator`, `IStakeManager`, `INonceManager`, `ISenderCreator`, `IEntryPoint`, `ERC4337Utils`, `ERC4337Account`, `ERC4337AccountUpgradeable`, `ERC4337Paymaster`, and `ERC4337PaymasterUpgradeable`. Targets the canonical EntryPoint singleton (v0.7/v0.8/v0.9 constants in `ERC4337Utils`) without redeploying EntryPoint. ERC-7201 namespaced storage on upgradeable variants (closes [#52](https://github.com/jose-compu/curated-erc/issues/52))
+
+### Security
+
+- **ERC-4337** — `validateUserOp`, `executeUserOp`, `validatePaymasterUserOp`, and `postOp` are restricted to `entryPoint()`; `execute` and `executeBatch` allow only `entryPoint()` or self. `_validateSignature` and `_validatePaymasterUserOp` are abstract so bare subclasses cannot validate or sponsor by accident. `_executeUserOp` reverts `ERC4337MustOverride` by default. `postOp` rejects `PostOpMode.postOpReverted`. Paymaster treasury withdrawals and stake operations are owner-gated and reject `address(0)`. Upgradeable constructors call `_disableInitializers()` ([#audit](docs/audits/2026-12-28-erc4337.md))
+
 ## [0.17.0] — 2026-12-14
 
 ### Added

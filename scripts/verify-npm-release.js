@@ -33,6 +33,7 @@ const files = (Array.isArray(entries) ? entries[0] : entries).files.map(
   (f) => f.path,
 );
 const roots = [
+  "account",
   "token",
   "metatx",
   "finance",

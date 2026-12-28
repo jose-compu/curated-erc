@@ -1,6 +1,6 @@
 {
   "name": "curated-erc",
-  "version": "0.17.0",
+  "version": "0.18.0",
   "description": "Reference implementations of ERCs with real on-chain traction. Foundry-native, Solidity-tested.",
   "license": "MIT",
   "repository": {
@@ -32,9 +32,11 @@
     "erc5007",
     "erc3668",
     "erc2981",
+    "erc4337",
     "foundry"
   ],
   "files": [
+    "account",
     "token",
     "metatx",
     "finance",
@@ -55,7 +57,11 @@
     "@openzeppelin/contracts-upgradeable": "^5.0.0"
   },
   "peerDependenciesMeta": {
-    "@openzeppelin/contracts": { "optional": true },
-    "@openzeppelin/contracts-upgradeable": { "optional": true }
+    "@openzeppelin/contracts": {
+      "optional": true
+    },
+    "@openzeppelin/contracts-upgradeable": {
+      "optional": true
+    }
   }
 }
