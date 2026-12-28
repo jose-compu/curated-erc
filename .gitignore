@@ -1,4 +1,5 @@
 # npm prepublishOnly copies (do not commit)
+/account
 /token
 /metatx
 /finance

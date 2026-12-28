@@ -377,6 +377,19 @@ export const CATALOG = [
     eip: "https://eips.ethereum.org/EIPS/eip-8004",
     palette: ["#e8faf4", "#34d399", "#047857", "#064e3b"],
   },
+  {
+    id: "erc4337",
+    number: 4337,
+    name: "Account Abstraction",
+    category: "Infrastructure hall",
+    wing: "infra",
+    tagline: "Alt-mempool smart accounts",
+    description:
+      "ERC-4337 v0.8 interfaces, validation-data packing, and upgradeable account and paymaster bases targeting the canonical EntryPoint without redeploying it.",
+    path: "account/ERC4337/ERC4337Account",
+    eip: "https://eips.ethereum.org/EIPS/eip-4337",
+    palette: ["#f6f2e8", "#c8a962", "#283c63", "#111b2e"],
+  },
 ];
 
 export const WINGS = {

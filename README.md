@@ -4,7 +4,7 @@
 
 # Curated ERC
 
-> v0.17.0
+> v0.18.0
 
 <p align="center">
   <a href="https://github.com/jose-compu/curated-erc/actions/workflows/test.yml"><img src="https://github.com/jose-compu/curated-erc/actions/workflows/test.yml/badge.svg" alt="CI" /></a>
@@ -16,13 +16,13 @@
 
 Canonical implementations of ERCs with real on-chain traction. Foundry-native, Solidity-tested.
 
-Release banner (v0.17.0): [`img/linkedin-release-banner.jpg`](img/linkedin-release-banner.jpg). Regenerate with:
+Release banner (v0.18.0): [`img/linkedin-release-banner.jpg`](img/linkedin-release-banner.jpg). Regenerate with:
 
 ```bash
-python3 scripts/render-linkedin-banner.py --version 0.17.0 \
-  --subtitle "ERC-5007 time NFTs" \
-  --detail "startTime and endTime are uint64, and split burns the source token before it mints the two slices." \
-  --erc-image website/img/ercs/erc5007.jpg
+python3 scripts/render-linkedin-banner.py --version 0.18.0 \
+  --subtitle "ERC-4337 Account Abstraction" \
+  --detail "v0.8 interfaces, validation-data packing, and upgradeable account and paymaster bases targeting the canonical EntryPoint." \
+  --erc-image website/img/ercs/erc4337.jpg
 ```
 
 Optional `--detail` adds a short improvement line under the subtitle (up to 3 lines; full text required). For releases that add a **new ERC**, pass `--erc-image website/img/ercs/<id>.jpg` so the left panel shows that ERC’s surrealist painting in a thin frame instead of the large logo, with a small Curated ERC mark in the top-right. Without `--erc-image`, the banner stays unchanged (large logo on the left). Lining figures via `+lnum` when libraqm is available, else `GFSDidot-Regular.ttf` for lines with digits.
@@ -72,14 +72,17 @@ Curated ERC Contracts fills that gap.
 | 2535 | Diamonds (Multi-Facet Proxy) | Proxy / Upgrades |
 | 4361 | Sign-In with Ethereum | Auth / Identity |
 | 7818 | Expirable ERC-20 | Token (ERC-20 extension) |
+| 4337 | Account Abstraction (v0.8 interfaces & bases) | Account / Infrastructure |
 | 8004 | Trustless Agents | AI Agents (identity, reputation, validation) |
 
-29 standards implemented (non-upgradeable + upgradeable where applicable). Full plan across 40+ ERCs in [ROADMAP.md](./ROADMAP.md). Release history in [CHANGELOG.md](./CHANGELOG.md).
+30 standards implemented (non-upgradeable + upgradeable where applicable). Full plan across 40+ ERCs in [ROADMAP.md](./ROADMAP.md). Release history in [CHANGELOG.md](./CHANGELOG.md).
 
 ## Structure
 
 ```
 src/
+├── account/
+│   └── ERC4337/          # Account Abstraction (v0.8 interfaces, utils, account & paymaster bases)
 ├── token/
 │   ├── ERC1363/          # Payable Token (transfer/approve with callbacks)
 │   ├── ERC2309/          # Consecutive Transfer (batch minting)
@@ -122,7 +125,7 @@ Each ERC typically ships as:
 - `ERC*.sol` — Non-upgradeable implementation (abstract base or deployable contract)
 - `ERC*Upgradeable.sol` — Upgradeable (Initializable + ERC-7201 namespaced storage)
 
-Exceptions: **ERC-4361** exposes a library (`SIWE`) plus `SIWEParser` and `SIWEVerifier`; **ERC-6492**, **ERC-7201**, **ERC-7751**, and **ERC-8042** are libraries/utilities; **ERC-8004** ships three deployable registry contracts per variant.
+Exceptions: **ERC-4361** exposes a library (`SIWE`) plus `SIWEParser` and `SIWEVerifier`; **ERC-6492**, **ERC-7201**, **ERC-7751**, and **ERC-8042** are libraries/utilities; **ERC-8004** ships three deployable registry contracts per variant; **ERC-4337** ships v0.8 interfaces, `ERC4337Utils`, and abstract account/paymaster bases targeting the canonical EntryPoint without redeploying it.
 
 ## Installation
 
@@ -390,6 +393,39 @@ contract MyResolver is ERC3668 {
 }
 ```
 
+**ERC-4337 (Account Abstraction)** — abstract smart account and paymaster bases targeting the canonical EntryPoint v0.8 singleton:
+
+```solidity
+import {ERC4337Account} from "curated-erc/account/ERC4337/ERC4337Account.sol";
+import {ERC4337Utils} from "curated-erc/account/ERC4337/ERC4337Utils.sol";
+import {IEntryPoint} from "curated-erc/account/ERC4337/IEntryPoint.sol";
+import {PackedUserOperation} from "curated-erc/account/ERC4337/PackedUserOperation.sol";
+import {ECDSA} from "@openzeppelin/contracts/utils/cryptography/ECDSA.sol";
+import {MessageHashUtils} from "@openzeppelin/contracts/utils/cryptography/MessageHashUtils.sol";
+
+contract MyAccount is ERC4337Account {
+    address public immutable owner;
+
+    constructor(IEntryPoint entryPoint_, address owner_) ERC4337Account(entryPoint_) {
+        owner = owner_;
+    }
+
+    function _validateSignature(PackedUserOperation calldata userOp, bytes32 userOpHash)
+        internal
+        view
+        override
+        returns (uint256)
+    {
+        bytes32 digest = MessageHashUtils.toEthSignedMessageHash(userOpHash);
+        (address recovered, ECDSA.RecoverError err,) = ECDSA.tryRecover(digest, userOp.signature);
+        bool failed = err != ECDSA.RecoverError.NoError || recovered != owner;
+        return ERC4337Utils.packValidationData(failed, 0, 0);
+    }
+}
+```
+
+`validateUserOp` is restricted to `entryPoint()` and returns `SIG_VALIDATION_FAILED` (`1`) rather than reverting on bad signatures. `execute` and `executeBatch` allow only `entryPoint()` or self; `_executeUserOp` reverts `ERC4337MustOverride` unless overridden.
+
 ### Hardhat + Foundry plugin
 
 The recommended path is the [`@nomicfoundation/hardhat-foundry`](https://hardhat.org/hardhat-runner/plugins/nomicfoundation-hardhat-foundry) plugin, which lets Hardhat read `remappings.txt` and resolve imports from the `lib/` folder directly — no duplicate OpenZeppelin installs.
@@ -456,7 +492,7 @@ Hardhat will compile the contracts in `node_modules/curated-erc` when resolving 
 ```bash
 forge install
 forge build    # via-ir enabled for stack-heavy registry contracts
-forge test -vv # 727 tests (unit + fuzz)
+forge test -vv # 783 tests (unit + fuzz)
 npm run hooks:install   # optional: format + affected tests on commit
 bash scripts/affected-tests.sh --self-check
 ```
