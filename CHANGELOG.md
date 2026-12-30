@@ -6,6 +6,17 @@
 
 - **npm** — Trusted Publishing via `.github/workflows/publish.yml`: tag push `v*.*.*`; `workflow_dispatch` with `tag` input; merge-to-`main` trigger when [`.github/npm-publish-tag`](.github/npm-publish-tag) changes (legacy tags: checkout tag + overlay tooling from `main`).
 
+## [0.19.0] — 2026-12-29
+
+### Added
+
+- **ERC-7786** — Cross-Chain Messaging Gateway (Final) interfaces and recipient bases: `IERC7786GatewaySource`, `IERC7786Recipient`, `ERC7786Recipient`, and `ERC7786RecipientUpgradeable` (ERC-7201 namespaced storage) with gateway authentication and per-gateway `receiveId` replay protection. Test-only mock gateway and recipients (no live bridge wrapper) (closes [#53](https://github.com/jose-compu/curated-erc/issues/53))
+- **ERC-7930** *(EIP status: Review, not yet Final; required by Final ERC-7786)* — `ERC7930` Version 1 binary Interoperable Address codec in `src/utils/ERC7930.sol` with generic v1 and canonical CAIP-350 EVM (`eip155`) encode/decode helpers
+
+### Security
+
+- **ERC-7786 & ERC-7930** — `receiveMessage` authenticates `(msg.sender, sender)` via abstract `_isAuthorizedGateway` and marks `(gateway, receiveId)` processed before invoking abstract `_processMessage` (Checks-Effects-Interactions), rejecting `bytes32(0)` and duplicate/reentrant deliveries. `ERC7930` strictly rejects wrong versions, truncated/trailing bytes, empty components, non-canonical EVM leading-zero or >32-byte chain references, and invalid EVM address lengths. Upgradeable constructor calls `_disableInitializers()` ([audit](docs/audits/2026-12-29-erc7786.md))
+
 ## [0.18.0] — 2026-12-28
 
 ### Added
