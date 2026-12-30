@@ -4,7 +4,7 @@
 
 # Curated ERC
 
-> v0.18.0
+> v0.19.0
 
 <p align="center">
   <a href="https://github.com/jose-compu/curated-erc/actions/workflows/test.yml"><img src="https://github.com/jose-compu/curated-erc/actions/workflows/test.yml/badge.svg" alt="CI" /></a>
@@ -73,9 +73,10 @@ Curated ERC Contracts fills that gap.
 | 4361 | Sign-In with Ethereum | Auth / Identity |
 | 7818 | Expirable ERC-20 | Token (ERC-20 extension) |
 | 4337 | Account Abstraction (v0.8 interfaces & bases) | Account / Infrastructure |
+| 7786 | Cross-Chain Messaging Gateway (+ ERC-7930 codec, Review) | Bridge / Messaging |
 | 8004 | Trustless Agents | AI Agents (identity, reputation, validation) |
 
-30 standards implemented (non-upgradeable + upgradeable where applicable). Full plan across 40+ ERCs in [ROADMAP.md](./ROADMAP.md). Release history in [CHANGELOG.md](./CHANGELOG.md).
+31 standards implemented (non-upgradeable + upgradeable where applicable; includes the ERC-7930 v1 codec required by ERC-7786, which remains in Review status on eips.ethereum.org). Full plan across 40+ ERCs in [ROADMAP.md](./ROADMAP.md). Release history in [CHANGELOG.md](./CHANGELOG.md).
 
 ## Structure
 
@@ -83,6 +84,8 @@ Curated ERC Contracts fills that gap.
 src/
 ├── account/
 │   └── ERC4337/          # Account Abstraction (v0.8 interfaces, utils, account & paymaster bases)
+├── bridge/
+│   └── ERC7786/          # Cross-Chain Messaging Gateway (interfaces & replay-protected recipient bases)
 ├── token/
 │   ├── ERC1363/          # Payable Token (transfer/approve with callbacks)
 │   ├── ERC2309/          # Consecutive Transfer (batch minting)
@@ -116,6 +119,7 @@ src/
     ├── cryptography/     # ERC-1271, ERC-5267, ERC-6492 Signature validation
     ├── ERC3668/          # CCIP Read (OffchainLookup and signed callback)
     ├── ERC7751.sol       # ERC-7751 bubbled revert wrapping
+    ├── ERC7930.sol       # ERC-7930 Interoperable Addresses v1 codec (EIP status: Review)
     ├── ERC8042.sol       # ERC-8042 diamond storage slots
     └── StorageSlot7201.sol
 ```
@@ -125,7 +129,7 @@ Each ERC typically ships as:
 - `ERC*.sol` — Non-upgradeable implementation (abstract base or deployable contract)
 - `ERC*Upgradeable.sol` — Upgradeable (Initializable + ERC-7201 namespaced storage)
 
-Exceptions: **ERC-4361** exposes a library (`SIWE`) plus `SIWEParser` and `SIWEVerifier`; **ERC-6492**, **ERC-7201**, **ERC-7751**, and **ERC-8042** are libraries/utilities; **ERC-8004** ships three deployable registry contracts per variant; **ERC-4337** ships v0.8 interfaces, `ERC4337Utils`, and abstract account/paymaster bases targeting the canonical EntryPoint without redeploying it.
+Exceptions: **ERC-4361** exposes a library (`SIWE`) plus `SIWEParser` and `SIWEVerifier`; **ERC-6492**, **ERC-7201**, **ERC-7751**, and **ERC-8042** are libraries/utilities; **ERC-8004** ships three deployable registry contracts per variant; **ERC-4337** ships v0.8 interfaces, `ERC4337Utils`, and abstract account/paymaster bases targeting the canonical EntryPoint without redeploying it; **ERC-7786** ships gateway/recipient interfaces and abstract replay-protected recipient bases alongside the **ERC-7930** v1 codec library (ERC-7930 is still in Review status, not Final).
 
 ## Installation
 
@@ -426,6 +430,34 @@ contract MyAccount is ERC4337Account {
 
 `validateUserOp` is restricted to `entryPoint()` and returns `SIG_VALIDATION_FAILED` (`1`) rather than reverting on bad signatures. `execute` and `executeBatch` allow only `entryPoint()` or self; `_executeUserOp` reverts `ERC4337MustOverride` unless overridden.
 
+
+**ERC-7786 (Cross-Chain Messaging Gateway) + ERC-7930 (Review)** — replay-protected cross-chain recipient with canonical EVM interoperable address decoding:
+
+```solidity
+import {ERC7786Recipient} from "curated-erc/bridge/ERC7786/ERC7786Recipient.sol";
+import {ERC7930} from "curated-erc/utils/ERC7930.sol";
+
+contract MyCrossChainRecipient is ERC7786Recipient {
+    address public immutable trustedGateway;
+    bytes32 public immutable trustedSenderHash;
+
+    constructor(address gateway_, uint256 sourceChainId_, address sourceSender_) {
+        trustedGateway = gateway_;
+        trustedSenderHash = keccak256(ERC7930.encodeEvmV1(sourceChainId_, sourceSender_));
+    }
+
+    function _isAuthorizedGateway(address gateway, bytes calldata sender) internal view override returns (bool) {
+        return gateway == trustedGateway && keccak256(sender) == trustedSenderHash;
+    }
+
+    function _processMessage(address, bytes32, bytes calldata, bytes calldata payload) internal override {
+        // Handle verified, non-replayed cross-chain payload
+    }
+}
+```
+
+`receiveMessage` authenticates `(msg.sender, sender)`, rejects `bytes32(0)` and duplicate `(gateway, receiveId)` pairs before invoking `_processMessage`, and returns `0x2432ef26`. Note: ERC-7930 is currently in **Review** status (not yet Final).
+
 ### Hardhat + Foundry plugin
 
 The recommended path is the [`@nomicfoundation/hardhat-foundry`](https://hardhat.org/hardhat-runner/plugins/nomicfoundation-hardhat-foundry) plugin, which lets Hardhat read `remappings.txt` and resolve imports from the `lib/` folder directly — no duplicate OpenZeppelin installs.
@@ -492,7 +524,7 @@ Hardhat will compile the contracts in `node_modules/curated-erc` when resolving 
 ```bash
 forge install
 forge build    # via-ir enabled for stack-heavy registry contracts
-forge test -vv # 783 tests (unit + fuzz)
+forge test -vv # 830 tests (unit + fuzz)
 npm run hooks:install   # optional: format + affected tests on commit
 bash scripts/affected-tests.sh --self-check
 ```

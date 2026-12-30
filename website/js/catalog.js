@@ -390,6 +390,19 @@ export const CATALOG = [
     eip: "https://eips.ethereum.org/EIPS/eip-4337",
     palette: ["#f6f2e8", "#c8a962", "#283c63", "#111b2e"],
   },
+  {
+    id: "erc7786",
+    number: 7786,
+    name: "Cross-Chain Messaging Gateway",
+    category: "Infrastructure hall",
+    wing: "infra",
+    tagline: "Bridge-agnostic cross-chain messages",
+    description:
+      "Final ERC-7786 gateway and recipient interfaces, replay-protected upgradeable recipient bases, and the companion ERC-7930 v1 interoperable address codec (ERC-7930 is currently in Review status, not Final).",
+    path: "bridge/ERC7786/ERC7786Recipient",
+    eip: "https://eips.ethereum.org/EIPS/eip-7786",
+    palette: ["#f6f2e8", "#c8a962", "#1e3a5f", "#0f1e33"],
+  },
 ];
 
 export const WINGS = {

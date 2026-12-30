@@ -9,7 +9,7 @@ const path = require("path");
 
 const root = path.join(__dirname, "..");
 const src = path.join(root, "src");
-const dirs = ["account", "token", "metatx", "finance", "utils", "auth", "agent", "diamond"];
+const dirs = ["account", "bridge", "token", "metatx", "finance", "utils", "auth", "agent", "diamond"];
 
 for (const dir of dirs) {
   const from = path.join(src, dir);
